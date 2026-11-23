@@ -336,7 +336,7 @@
             <h2 class="font-display font-bold text-sm text-white uppercase tracking-wider">Configuración y ajustes</h2>
           </div>
           <!-- Botón Engranaje de Ajustes -->
-          <button onclick="openConfigModal()" class="relative text-zinc-400 hover:text-brand-yellow transition-all p-2 rounded-xl bg-brand-canvas border border-brand-border" title="Abrir Modal de Configuración">
+          <button onclick="openAdminModule('general')" class="relative text-zinc-400 hover:text-brand-yellow transition-all p-2 rounded-xl bg-brand-canvas border border-brand-border" title="Abrir Modal de Configuración">
             <i class="fa-solid fa-gear text-base"></i>
             <span id="reset-badge-gear" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center animate-pulse">0</span>
           </button>
@@ -464,6 +464,17 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Tarjeta: Administración del gimnasio (módulos nuevos) -->
+        <div class="glass-surface rounded-2xl shadow-lg overflow-hidden">
+          <div class="p-5 pb-3">
+            <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+              <i class="fa-solid fa-building-user text-brand-yellow"></i> Administración del gimnasio
+            </h3>
+            <p class="text-[10px] text-zinc-500 mt-0.5">Clases, cobros, nutri y seguimiento de los alumnos.</p>
+          </div>
+          <div id="admin-menu" class="px-3 pb-3 space-y-1.5"></div>
         </div>
       </div>
 
@@ -1127,7 +1138,7 @@
     <div class="glass-surface rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl p-4 sm:p-6 transform scale-95 transition-transform duration-300">
       
       <div class="flex justify-between items-center mb-5 border-b border-brand-border pb-3">
-        <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+        <h3 id="config-modal-title" class="font-display font-bold text-lg text-white flex items-center gap-2">
           <i class="fa-solid fa-gears text-brand-yellow"></i> Ajustes y Personalización
         </h3>
         <button onclick="closeConfigModal()" class="text-zinc-400 hover:text-white h-8 w-8 rounded-lg hover:bg-brand-card flex items-center justify-center transition-colors">
@@ -1137,7 +1148,8 @@
 
       <!-- Pestañas del Modal de Configuración -->
       <!-- Pestañas del Modal de Configuración -->
-      <div class="flex border-b border-brand-border mb-5 text-sm font-semibold flex-wrap">
+      <div id="config-nav" class="mb-5"></div>
+      <div id="config-tabs-legacy" class="hidden">
         <button id="tab-btn-templates" onclick="switchConfigTab('templates')" class="flex-grow py-2.5 text-center border-b-2 border-brand-yellow text-brand-yellow">
           <i class="fa-solid fa-folder-open mr-1"></i> Plantillas & Rutinas
         </button>
@@ -1216,6 +1228,14 @@
           </form>
         </div>
 
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-users text-brand-yellow"></i> Ocupación de hoy</h4>
+          <div id="res-occupancy-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Módulo: Turnos de nutri -->
+      <div id="tab-content-nutri" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
         <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
           <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-apple-whole text-brand-yellow"></i> Turno Nutri</h4>
           <p class="text-[10px] text-zinc-500">Días y horarios en que atiende la nutricionista. El alumno elige un horario libre desde "Turno Nutri".</p>
@@ -1243,10 +1263,44 @@
           <h5 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 pt-1">Próximos turnos</h5>
           <div id="nutri-admin-list" class="space-y-2"></div>
         </div>
+      </div>
 
+      <!-- Módulo: Seguimiento de alumnos -->
+      <div id="tab-content-tracking" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2.5">
+          <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-phone-volume"></i> Alumnos para llamar</h4>
+          <p class="text-[10px] text-zinc-500">Llevan una semana o más sin venir, su plan está por vencer o venció, o tienen un pago pendiente.</p>
+          <div id="tracking-call-list" class="space-y-2"></div>
+        </div>
         <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2">
-          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-users text-brand-yellow"></i> Ocupación de hoy</h4>
-          <div id="res-occupancy-list" class="space-y-1.5"></div>
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-chart-line text-brand-yellow"></i> Todos los alumnos</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] text-left">
+              <thead class="text-[9px] uppercase tracking-wider text-zinc-500"><tr>
+                <th class="pb-1.5 font-bold">Alumno y plan</th>
+                <th class="pb-1.5 font-bold text-center">Vino (30 días)</th>
+                <th class="pb-1.5 font-bold text-center">Última vez</th>
+                <th class="pb-1.5 font-bold text-center">Reservó y no vino</th>
+              </tr></thead>
+              <tbody id="tracking-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Módulo: Tablero de control -->
+      <div id="tab-content-dashboard" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2.5">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-sun text-brand-yellow"></i> Hoy</h4>
+          <div id="dash-today" class="space-y-2.5"></div>
+        </div>
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2.5">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-calendar text-brand-yellow"></i> El mes</h4>
+          <div id="dash-month" class="space-y-2.5"></div>
+        </div>
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2.5">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-sack-dollar text-brand-yellow"></i> Cobros</h4>
+          <div id="dash-money" class="space-y-2.5"></div>
         </div>
       </div>
 
@@ -1291,6 +1345,31 @@
         <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2.5">
           <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-hourglass-half"></i> Solicitudes pendientes</h4>
           <div id="payments-pending-list" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-cash-register text-brand-yellow"></i> Registrar pago en el mostrador</h4>
+          <p class="text-[10px] text-zinc-500">Para quien paga en recepción, en efectivo o por transferencia, sin pasar por la app. Se aplica en el momento, igual que un pago aprobado.</p>
+          <form id="form-counter-payment" onsubmit="handleCounterPayment(event)" class="space-y-2.5">
+            <div><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Alumno</label><select id="cp-student" onchange="counterPaymentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Qué paga</label>
+                <select id="cp-type" onchange="counterPaymentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow">
+                  <option value="ENROLL">Inscripción a un plan</option>
+                  <option value="RENEW">Renovar su plan</option>
+                  <option value="PACK">Pack de clases</option>
+                </select></div>
+              <div><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Cómo paga</label>
+                <select id="cp-method" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"><option value="CASH">Efectivo</option><option value="TRANSFER">Transferencia</option></select></div>
+            </div>
+            <div id="cp-plan-wrap"><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Plan</label><select id="cp-plan" onchange="counterPaymentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+            <div id="cp-pack-wrap" class="hidden"><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Pack</label><select id="cp-pack" onchange="counterPaymentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+            <p id="cp-preview" class="text-[11px] text-brand-yellow font-bold"></p>
+            <div class="flex items-center gap-3">
+              <button type="submit" class="bg-brand-yellow hover:bg-brand-gold text-zinc-950 font-bold px-4 py-2 rounded-xl text-xs">Registrar pago</button>
+              <span id="cp-msg" class="text-[10px]"></span>
+            </div>
+          </form>
         </div>
 
         <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
@@ -2980,6 +3059,7 @@
       const contentRes = document.getElementById('tab-content-reservations');
       if (tabRes) tabRes.className = "flex-grow py-2.5 text-center text-zinc-400 hover:text-white";
       if (contentRes) contentRes.classList.add('hidden');
+      ['nutri', 'tracking', 'dashboard'].forEach(k => { const c = document.getElementById('tab-content-' + k); if (c) c.classList.add('hidden'); });
 
       // Restablecer estilos de botones de pestañas
       if (tabSettings) tabSettings.className = "flex-grow py-2.5 text-center text-zinc-400 hover:text-white";
@@ -3020,18 +3100,28 @@
         if (tabPay) tabPay.className = "flex-grow py-2.5 text-center border-b-2 border-brand-yellow text-brand-yellow";
         if (contentPay) contentPay.classList.remove('hidden');
         fillGymSettingsForm();
+        fillCounterPaymentForm();
         renderPaymentsAdmin();
       } else if (tabName === 'reservations') {
         if (tabRes) tabRes.className = "flex-grow py-2.5 text-center border-b-2 border-brand-yellow text-brand-yellow";
         if (contentRes) contentRes.classList.remove('hidden');
         fillReservationRulesForm();
         renderReservationsAdmin();
+      } else if (tabName === 'nutri') {
+        const c = document.getElementById('tab-content-nutri'); if (c) c.classList.remove('hidden');
         fillNutriAdmin();
+      } else if (tabName === 'tracking') {
+        const c = document.getElementById('tab-content-tracking'); if (c) c.classList.remove('hidden');
+        renderTrackingAdmin();
+      } else if (tabName === 'dashboard') {
+        const c = document.getElementById('tab-content-dashboard'); if (c) c.classList.remove('hidden');
+        renderDashboardAdmin();
       } else if (tabName === 'attendance') {
         if (tabAtt) tabAtt.className = "flex-grow py-2.5 text-center border-b-2 border-brand-yellow text-brand-yellow";
         if (contentAtt) contentAtt.classList.remove('hidden');
         renderAttendanceAdmin();
       }
+      renderConfigNav();
     }
 
     // ----------------------------------------------------
@@ -3526,6 +3616,7 @@
           <td class="py-2.5">
             <div class="font-bold text-white">${std.name}</div>
             <div class="text-zinc-500 text-[8px]">DNI: ${std.username}${std.phone ? ' · Tel: ' + std.phone : ''}</div>
+            ${planStatusChipHtml(std.username)}
           </td>
           <td class="py-2.5 text-zinc-400 font-semibold">${std.gender === 'H' || std.gender === 'M' ? (std.gender === 'M' ? '♂️ H' : '♀️ M') : std.gender}</td>
           <td class="py-2.5 text-zinc-400 max-w-[120px] truncate" title="${std.condition || 'Ninguna'}">${std.condition || 'Ninguna'}</td>
@@ -7162,7 +7253,7 @@
       }
 
       let receipt = null, receiptName = '';
-      if (method === 'TRANSFER') {
+      if (method === 'TRANSFER' && !input.counter) {
         receipt = String(input.receipt || '');
         if (!RECEIPT_REGEX.test(receipt)) return { ok: false, error: 'Adjuntá el comprobante de la transferencia (imagen).' };
         if (receipt.length > MAX_RECEIPT_CHARS) return { ok: false, error: 'El comprobante es muy pesado. Probá con una captura más liviana.' };
@@ -7186,7 +7277,8 @@
         status: 'PENDING',
         created_at: new Date().toISOString(),
         resolved_at: null,
-        note: ''
+        note: '',
+        counter: !!input.counter // cargado por recepción en el mostrador
       };
       try {
         const list = loadPayments();
@@ -7601,7 +7693,7 @@
         const when = r.resolved_at ? new Date(r.resolved_at).toLocaleDateString('es-AR') : '';
         return `<div class="flex justify-between items-start gap-2 border-b border-brand-border/40 pb-1.5">
           <div class="min-w-0"><div class="text-[11px] text-white"><strong>${escHtml(r.name)}</strong> · ${escHtml(paymentTypeLabel(r))}${pl && !isPackType(r.type) ? ' · ' + escHtml(pl.name) : ''}</div>
-          <div class="text-[9px] text-zinc-500">${when} · ${paymentMethodLabel(r.method)} · ${formatPrice(r.amount)}${r.note ? ' · ' + escHtml(r.note) : ''}</div></div>
+          <div class="text-[9px] text-zinc-500">${when} · ${paymentMethodLabel(r.method)}${r.counter ? ' (mostrador)' : ''} · ${formatPrice(r.amount)}${r.note ? ' · ' + escHtml(r.note) : ''}</div></div>
           <div class="shrink-0">${paymentStatusChip(r.status)}</div></div>`;
       }).join('') : '<p class="text-[11px] text-zinc-500">Todavía no hay solicitudes resueltas.</p>';
       updateResetBadges();
@@ -7949,6 +8041,8 @@
         el.innerText = n;
         el.classList.toggle('hidden', n === 0);
       });
+      renderAdminMenu();
+      renderConfigNav();
     }
 
     function renderResetRequests() {
@@ -8001,6 +8095,375 @@
       if (!confirm('¿Descartar esta solicitud?')) return;
       adminDismissReset(id);
       renderResetRequests();
+    }
+
+    // ----------------------------------------------------
+    // PANEL ADMINISTRATIVO: MÓDULOS DEL GIMNASIO
+    // Agrupa las pestañas de Ajustes en módulos (Clases y asistencia, Planes y pagos, Turnos de nutri,
+    // Seguimiento, Tablero) y suma lo que faltaba del lado del gimnasio: pago en mostrador, estado del plan
+    // de cada alumno, seguimiento y tableros del día, del mes y de cobros. Solo LEE los datos que ya guardan
+    // las reservas, la asistencia y los pagos: no modifica ninguna regla existente.
+    // ----------------------------------------------------
+    // 'general' es el engranaje de siempre. El resto son los módulos del menú izquierdo ("Administración del gimnasio").
+    const CONFIG_GROUPS = [
+      { id: 'general', label: 'Ajustes y Personalización', icon: 'fa-gears', tabs: [['templates', 'Plantillas y rutinas'], ['add-exercise', 'Ejercicios'], ['students', 'Alumnos']] },
+      { id: 'alumnos', label: 'Alumnos y estado del plan', icon: 'fa-users-gear', menu: 'Altas, bajas y estado del plan de cada alumno', tabs: [['students', 'Alumnos']] },
+      { id: 'clases', label: 'Clases y asistencia', icon: 'fa-calendar-days', menu: 'Horarios, cupos, reservas, asistencia y QR', tabs: [['reservations', 'Horarios y reglas'], ['attendance', 'Asistencia del día']] },
+      { id: 'pagos', label: 'Planes y pagos', icon: 'fa-money-bill-transfer', menu: 'Planes, packs, pagos y cobros en mostrador', tabs: [['plans', 'Planes y packs'], ['payments', 'Pagos']] },
+      { id: 'nutri', label: 'Turnos de nutri', icon: 'fa-apple-whole', menu: 'Agenda y horario de la nutricionista', tabs: [['nutri', 'Agenda']] },
+      { id: 'seguimiento', label: 'Seguimiento de alumnos', icon: 'fa-chart-line', menu: 'Quién viene, quién dejó de venir y a quién llamar', tabs: [['tracking', 'Alumnos']] },
+      { id: 'tablero', label: 'Tablero de control', icon: 'fa-chart-pie', menu: 'El día, el mes y los cobros', tabs: [['dashboard', 'Día, mes y cobros']] }
+    ];
+    let activeConfigGroup = 'general';
+
+    const EXPIRING_DAYS = 7;   // un plan "por vencer" vence dentro de esta cantidad de días
+    const INACTIVE_DAYS = 7;   // un alumno "para llamar" lleva al menos estos días sin venir
+
+    function configBadgeCount(tab) {
+      if (tab === 'students') return pendingResetCount();
+      if (tab === 'payments') return pendingPaymentCount();
+      if (tab === 'attendance') return pendingHelpCount();
+      return 0;
+    }
+
+    const configBadgeHtml = n => (n > 0 ? `<span class="ml-1 min-w-[16px] h-[16px] px-1 rounded-full bg-red-600 text-white text-[9px] font-bold inline-flex items-center justify-center">${n}</span>` : '');
+
+    // Grupo que se está mostrando: el elegido al abrir, o el que contiene la pestaña activa.
+    function currentConfigGroup() {
+      const chosen = CONFIG_GROUPS.find(g => g.id === activeConfigGroup);
+      if (chosen && chosen.tabs.some(t => t[0] === activeConfigTab)) return chosen;
+      return CONFIG_GROUPS.find(g => g.tabs.some(t => t[0] === activeConfigTab)) || CONFIG_GROUPS[0];
+    }
+
+    // Dentro de la pantalla de ajustes: título del módulo y sus pestañas (si tiene más de una).
+    function renderConfigNav() {
+      const g = currentConfigGroup();
+      const title = document.getElementById('config-modal-title');
+      if (title) title.innerHTML = `<i class="fa-solid ${g.icon} text-brand-yellow"></i> ${g.label}`;
+      const el = document.getElementById('config-nav');
+      if (!el) return;
+      if (g.tabs.length < 2) { el.innerHTML = ''; return; }
+      el.innerHTML = '<div class="flex border-b border-brand-border text-xs sm:text-sm font-semibold">' + g.tabs.map(t => {
+        const on = t[0] === activeConfigTab;
+        return `<button type="button" onclick="switchConfigTab('${t[0]}')" class="flex-grow py-2.5 text-center ${on ? 'border-b-2 border-brand-yellow text-brand-yellow' : 'text-zinc-400 hover:text-white'}">${t[1]}${configBadgeHtml(configBadgeCount(t[0]))}</button>`;
+      }).join('') + '</div>';
+    }
+
+    // Abre un módulo (o el engranaje general) en la pantalla de ajustes.
+    function openAdminModule(groupId) {
+      const g = CONFIG_GROUPS.find(x => x.id === groupId) || CONFIG_GROUPS[0];
+      activeConfigGroup = g.id;
+      activeConfigTab = g.tabs[0][0];
+      openConfigModal();
+    }
+
+    // Menú izquierdo "Administración del gimnasio", debajo de las tarjetas de siempre.
+    function renderAdminMenu() {
+      const el = document.getElementById('admin-menu');
+      if (!el) return;
+      el.innerHTML = CONFIG_GROUPS.filter(g => g.menu).map(g => {
+        const n = g.tabs.reduce((sum, t) => sum + configBadgeCount(t[0]), 0);
+        return `<button type="button" onclick="openAdminModule('${g.id}')" class="w-full flex items-center gap-3 text-left px-3 py-2.5 rounded-xl bg-brand-canvas/60 border border-brand-border hover:border-brand-yellow/60 hover:bg-white/5 transition-colors">
+          <span class="h-9 w-9 shrink-0 rounded-lg bg-brand-card flex items-center justify-center text-brand-yellow"><i class="fa-solid ${g.icon}"></i></span>
+          <span class="min-w-0 flex-grow"><span class="block text-sm font-bold text-white leading-tight">${g.label}${configBadgeHtml(n)}</span><span class="block text-[10px] text-zinc-500 leading-snug">${g.menu}</span></span>
+          <i class="fa-solid fa-chevron-right text-zinc-600 text-xs"></i></button>`;
+      }).join('');
+    }
+    if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('DOMContentLoaded', renderAdminMenu);
+
+    // ---------- Estado del plan de cada alumno ----------
+    function daysBetweenIso(a, b) {
+      const [y1, m1, d1] = a.split('-').map(Number);
+      const [y2, m2, d2] = b.split('-').map(Number);
+      return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+    }
+
+    // Clases grupales asistidas dentro de la vigencia del plan (el demo no descuenta clases en el plan: se cuentan acá).
+    function classesUsedInPlan(username, up) {
+      return loadReservations().filter(r => r.username === username && r.status === 'ATTENDED' && r.kind === 'GRUPAL'
+        && r.date >= up.start_date && r.date <= up.end_date).length;
+    }
+
+    // { key: 'OK'|'EXPIRING'|'EXPIRED'|'NONE', label, planName, end_date, days_left, total, used, remaining }
+    function studentPlanStatus(username) {
+      const today = isoToday();
+      const plans = loadPlans();
+      const up = getActiveUserPlan(username);
+      if (up) {
+        const plan = plans.find(p => p.id === up.plan_id);
+        const left = daysBetweenIso(today, up.end_date);
+        const hasLimit = up.credits_total !== null && up.credits_total !== undefined;
+        const total = hasLimit ? up.credits_total + (up.credits_extra || 0) : null;
+        const used = hasLimit ? classesUsedInPlan(username, up) : null;
+        const key = left <= EXPIRING_DAYS ? 'EXPIRING' : 'OK';
+        return { key, label: key === 'OK' ? 'Al día' : 'Por vencer', planName: plan ? plan.name : '', end_date: up.end_date, days_left: left,
+          total, used, remaining: hasLimit ? Math.max(0, total - used) : null };
+      }
+      const last = loadUserPlans().filter(u => u.username === username).sort((a, b) => (a.end_date < b.end_date ? 1 : -1))[0];
+      if (last) {
+        const plan = plans.find(p => p.id === last.plan_id);
+        return { key: 'EXPIRED', label: 'Vencido', planName: plan ? plan.name : '', end_date: last.end_date,
+          days_left: daysBetweenIso(today, last.end_date), total: null, used: null, remaining: null };
+      }
+      return { key: 'NONE', label: 'Sin plan', planName: '', end_date: null, days_left: null, total: null, used: null, remaining: null };
+    }
+
+    function planStatusChipClass(key) {
+      return key === 'OK' ? 'bg-emerald-950/40 text-emerald-400 border-emerald-500/30'
+        : key === 'EXPIRING' ? 'bg-amber-950/40 text-amber-300 border-amber-500/30'
+        : key === 'EXPIRED' ? 'bg-red-950/40 text-red-300 border-red-500/30'
+        : 'bg-zinc-800 text-zinc-400 border-zinc-600';
+    }
+
+    function planStatusDetail(st) {
+      if (st.key === 'NONE') return 'No tiene plan cargado';
+      const parts = [];
+      if (st.planName) parts.push(st.planName);
+      if (st.key === 'EXPIRED') parts.push('venció el ' + formatDateAR(st.end_date));
+      else parts.push('vence el ' + formatDateAR(st.end_date) + (st.days_left <= EXPIRING_DAYS ? ` (en ${st.days_left} día${st.days_left === 1 ? '' : 's'})` : ''));
+      if (st.remaining !== null && st.key !== 'EXPIRED') parts.push(`usó ${st.used} de ${st.total} clases`);
+      return parts.join(' · ');
+    }
+
+    function planStatusChipHtml(username) {
+      const st = studentPlanStatus(username);
+      return `<div class="mt-0.5"><span class="px-1.5 py-0.5 rounded text-[8px] font-bold border ${planStatusChipClass(st.key)}">${st.label}</span> <span class="text-zinc-500 text-[8px]">${escHtml(planStatusDetail(st))}</span></div>`;
+    }
+
+    // ---------- Pago registrado en el mostrador (efectivo o transferencia, sin pasar por la app) ----------
+    // Crea la solicitud y la confirma en el momento: aplica el mismo efecto que un pago aprobado.
+    function registerCounterPayment(input) {
+      const created = createPaymentRequest(Object.assign({}, input, { counter: true }));
+      if (!created.ok) return created;
+      const confirmed = confirmPaymentRequest(created.request.id);
+      if (!confirmed.ok) {
+        rejectPaymentRequest(created.request.id, 'No se pudo aplicar: ' + confirmed.error);
+        return { ok: false, error: confirmed.error };
+      }
+      return { ok: true, request: confirmed.request };
+    }
+
+    // ---------- Seguimiento de alumnos ----------
+    function lastAttendedDate(username) {
+      const dates = loadReservations().filter(r => r.username === username && r.status === 'ATTENDED').map(r => r.date).sort();
+      return dates.length ? dates[dates.length - 1] : null;
+    }
+
+    function trackingRows() {
+      const today = isoToday();
+      const from30 = isoAddDays(today, -29);
+      const reservations = loadReservations();
+      return loadStudentsDB().filter(s => s.active !== false).map(s => {
+        const mine = reservations.filter(r => r.username === s.username);
+        const last = lastAttendedDate(s.username);
+        return {
+          username: s.username, name: s.name, phone: s.phone || '',
+          plan: studentPlanStatus(s.username),
+          attended30: mine.filter(r => r.status === 'ATTENDED' && r.date >= from30 && r.date <= today).length,
+          lastAttended: last,
+          daysSince: last ? daysBetweenIso(last, today) : null,
+          noShows: mine.filter(r => r.status === 'RESERVED' && r.date < today).length
+        };
+      }).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    }
+
+    // Alumnos a quienes conviene escribir o llamar, con el motivo.
+    function callList() {
+      const pendingUsers = loadPayments().filter(r => r.status === 'PENDING').map(r => r.username);
+      const out = [];
+      trackingRows().forEach(row => {
+        const reasons = [];
+        const hasPlan = row.plan.key === 'OK' || row.plan.key === 'EXPIRING';
+        if (hasPlan && row.daysSince !== null && row.daysSince >= INACTIVE_DAYS) reasons.push(`Hace ${row.daysSince} días que no viene`);
+        if (hasPlan && row.daysSince === null && daysBetweenIso(studentPlanStart(row.username), isoToday()) >= INACTIVE_DAYS) reasons.push('Tiene plan pero todavía no vino');
+        if (row.plan.key === 'EXPIRING') reasons.push(`Su plan vence en ${row.plan.days_left} día${row.plan.days_left === 1 ? '' : 's'}`);
+        if (row.plan.key === 'EXPIRED' && row.plan.days_left >= -30) reasons.push(`Su plan venció hace ${-row.plan.days_left} días`);
+        if (pendingUsers.indexOf(row.username) !== -1) reasons.push('Tiene un pago pendiente de aprobar');
+        if (reasons.length) out.push({ username: row.username, name: row.name, phone: row.phone, reasons });
+      });
+      return out;
+    }
+
+    function studentPlanStart(username) {
+      const up = getActiveUserPlan(username);
+      return up ? up.start_date : isoToday();
+    }
+
+    // ---------- Tablero del día, del mes y de cobros ----------
+    function monthKeyOf(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function paymentMonthKey(r) {
+      return r.resolved_at ? monthKeyOf(new Date(r.resolved_at)) : '';
+    }
+
+    function dashboardData() {
+      const today = isoToday();
+      const now = nowDate();
+      const thisMonth = monthKeyOf(now);
+      const prevMonth = monthKeyOf(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+      const reservations = loadReservations().filter(r => r.status !== 'CANCELLED');
+      const payments = loadPayments();
+
+      // Hoy: reservas y llegadas por clase.
+      const todayMap = {};
+      reservations.filter(r => r.date === today).forEach(r => {
+        const key = r.activity_name + '|' + (r.time || '');
+        const row = todayMap[key] || (todayMap[key] = { label: r.activity_name, time: r.time || '', reserved: 0, attended: 0 });
+        row.reserved++;
+        if (r.status === 'ATTENDED') row.attended++;
+      });
+      const classesToday = Object.keys(todayMap).map(k => todayMap[k]).sort((a, b) => (a.time + a.label < b.time + b.label ? -1 : 1));
+      const nutriToday = loadNutriTurns().filter(t => t.status === 'RESERVED' && t.date === today).length;
+
+      // Mes: reservas contra asistencia, y qué actividades se llenan.
+      const monthRes = reservations.filter(r => r.date.slice(0, 7) === thisMonth);
+      const monthAtt = monthRes.filter(r => r.status === 'ATTENDED').length;
+      const actMap = {};
+      monthRes.forEach(r => { actMap[r.activity_name] = (actMap[r.activity_name] || 0) + 1; });
+      const byActivity = Object.keys(actMap).map(k => ({ label: k, reserved: actMap[k] })).sort((a, b) => b.reserved - a.reserved);
+      const students = loadStudentsDB().filter(s => s.active !== false);
+      const statuses = students.map(s => studentPlanStatus(s.username));
+
+      // Cobros del mes (pagos confirmados) y pendientes.
+      const confirmed = payments.filter(r => r.status === 'CONFIRMED');
+      const monthPaid = confirmed.filter(r => paymentMonthKey(r) === thisMonth);
+      const sum = list => list.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const plans = loadPlans();
+      const byType = {}, byPlan = {};
+      monthPaid.forEach(r => {
+        const t = paymentTypeLabel(r);
+        byType[t] = (byType[t] || 0) + (Number(r.amount) || 0);
+        if (!isPackType(r.type)) {
+          const pl = plans.find(p => p.id === r.plan_id);
+          const n = pl ? pl.name : 'Plan';
+          byPlan[n] = (byPlan[n] || 0) + (Number(r.amount) || 0);
+        }
+      });
+      const pending = payments.filter(r => r.status === 'PENDING');
+      return {
+        today, classesToday,
+        reservedToday: classesToday.reduce((s, c) => s + c.reserved, 0),
+        attendedToday: classesToday.reduce((s, c) => s + c.attended, 0),
+        pendingPayments: pending.length, nutriToday,
+        month: {
+          reserved: monthRes.length, attended: monthAtt,
+          rate: monthRes.length ? Math.round(monthAtt * 100 / monthRes.length) : null,
+          byActivity,
+          studentsActive: students.length,
+          withPlan: statuses.filter(s => s.key === 'OK' || s.key === 'EXPIRING').length,
+          expiring: statuses.filter(s => s.key === 'EXPIRING').length,
+          expired: statuses.filter(s => s.key === 'EXPIRED').length
+        },
+        money: {
+          total: sum(monthPaid), count: monthPaid.length,
+          cash: sum(monthPaid.filter(r => r.method === 'CASH')),
+          transfer: sum(monthPaid.filter(r => r.method === 'TRANSFER')),
+          counter: monthPaid.filter(r => r.counter).length,
+          prevTotal: sum(confirmed.filter(r => paymentMonthKey(r) === prevMonth)),
+          pendingAmount: sum(pending), pendingCount: pending.length,
+          byType: Object.keys(byType).map(k => ({ label: k, amount: byType[k] })).sort((a, b) => b.amount - a.amount),
+          byPlan: Object.keys(byPlan).map(k => ({ label: k, amount: byPlan[k] })).sort((a, b) => b.amount - a.amount)
+        }
+      };
+    }
+
+    // ---------- Pantallas (solo interfaz) ----------
+    function fillCounterPaymentForm() {
+      const stu = document.getElementById('cp-student');
+      if (!stu) return;
+      stu.innerHTML = '<option value="">Elegí un alumno</option>' + loadStudentsDB().filter(s => s.active !== false)
+        .map(s => `<option value="${escHtml(s.username)}">${escHtml(s.name)} · ${escHtml(s.username)}</option>`).join('');
+      document.getElementById('cp-plan').innerHTML = loadPlans().filter(p => p.active)
+        .map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} · ${formatPrice(p.price)}</option>`).join('');
+      document.getElementById('cp-pack').innerHTML = loadPacks().filter(p => p.active)
+        .map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} · ${formatPrice(p.price)}</option>`).join('');
+      document.getElementById('cp-msg').innerText = '';
+      counterPaymentChanged();
+    }
+
+    function counterPaymentChanged() {
+      const type = document.getElementById('cp-type').value;
+      document.getElementById('cp-plan-wrap').classList.toggle('hidden', type !== 'ENROLL');
+      document.getElementById('cp-pack-wrap').classList.toggle('hidden', type !== 'PACK');
+      const user = document.getElementById('cp-student').value;
+      const prev = document.getElementById('cp-preview');
+      let amount = null, note = '';
+      if (type === 'ENROLL') { const p = loadPlans().find(x => x.id === document.getElementById('cp-plan').value); amount = p ? p.price : null; }
+      else if (type === 'PACK') { const p = loadPacks().find(x => x.id === document.getElementById('cp-pack').value); amount = p ? p.price : null; }
+      else if (user) {
+        const up = getActiveUserPlan(user) || loadUserPlans().filter(u => u.username === user).sort((a, b) => (a.end_date < b.end_date ? 1 : -1))[0];
+        const p = up ? loadPlans().find(x => x.id === up.plan_id) : null;
+        amount = p ? p.price : null;
+        if (!p) note = ' (el alumno no tiene plan para renovar)';
+      }
+      prev.innerText = amount === null ? 'Importe: elegí los datos' + note : 'Importe: ' + formatPrice(amount) + note;
+    }
+
+    function handleCounterPayment(e) {
+      if (e) e.preventDefault();
+      const msg = document.getElementById('cp-msg');
+      const res = registerCounterPayment({
+        username: document.getElementById('cp-student').value,
+        type: document.getElementById('cp-type').value,
+        plan_id: document.getElementById('cp-plan').value,
+        pack_id: document.getElementById('cp-pack').value,
+        method: document.getElementById('cp-method').value
+      });
+      msg.className = 'text-[10px] ' + (res.ok ? 'text-emerald-400' : 'text-red-300');
+      msg.innerText = res.ok ? '✓ Pago registrado y aplicado.' : res.error;
+      if (res.ok) {
+        renderPaymentsAdmin();
+        if (typeof renderPlansAdmin === 'function') renderPlansAdmin();
+      }
+    }
+
+    function renderTrackingAdmin() {
+      const callEl = document.getElementById('tracking-call-list');
+      const bodyEl = document.getElementById('tracking-table-body');
+      if (!callEl || !bodyEl) return;
+      const calls = callList();
+      callEl.innerHTML = calls.length ? calls.map(c => {
+        const digits = String(c.phone || '').replace(/\D/g, '');
+        const wa = digits ? `<a href="https://wa.me/${digits}" target="_blank" rel="noopener" class="text-emerald-400 hover:underline text-[10px] font-bold whitespace-nowrap"><i class="fa-brands fa-whatsapp"></i> Escribir</a>` : '<span class="text-zinc-600 text-[9px]">Sin teléfono</span>';
+        return `<div class="flex justify-between items-start gap-2 border border-amber-500/30 rounded-xl p-2.5 bg-brand-canvas/60">
+          <div class="min-w-0"><div class="text-xs font-bold text-white">${escHtml(c.name)}</div>
+          <ul class="text-[10px] text-zinc-300 mt-0.5 list-disc pl-3.5">${c.reasons.map(r => `<li>${escHtml(r)}</li>`).join('')}</ul></div>${wa}</div>`;
+      }).join('') : '<p class="text-[11px] text-zinc-500">Nadie para llamar por ahora.</p>';
+
+      const rows = trackingRows();
+      bodyEl.innerHTML = rows.length ? rows.map(r => `<tr class="border-b border-brand-border/40">
+        <td class="py-2 pr-2"><div class="font-bold text-white">${escHtml(r.name)}</div>
+          <div><span class="px-1.5 py-0.5 rounded text-[8px] font-bold border ${planStatusChipClass(r.plan.key)}">${r.plan.label}</span>${r.plan.remaining !== null && r.plan.key !== 'EXPIRED' ? ` <span class="text-zinc-500 text-[8px]">${r.plan.remaining} clases restantes</span>` : ''}</div></td>
+        <td class="py-2 text-center text-zinc-200 font-semibold">${r.attended30}</td>
+        <td class="py-2 text-center text-zinc-300">${r.lastAttended ? formatDateAR(r.lastAttended) : '—'}</td>
+        <td class="py-2 text-center ${r.noShows ? 'text-amber-300 font-bold' : 'text-zinc-500'}">${r.noShows}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="py-3 text-zinc-500 text-[11px]">Todavía no hay alumnos.</td></tr>';
+    }
+
+    function renderDashboardAdmin() {
+      const d = dashboardData();
+      const box = (title, value, sub) => `<div class="bg-brand-canvas border border-brand-border rounded-xl p-2.5"><div class="text-[9px] uppercase tracking-wider text-zinc-400 font-bold">${title}</div><div class="text-lg font-extrabold text-white leading-tight">${value}</div>${sub ? `<div class="text-[9px] text-zinc-500">${sub}</div>` : ''}</div>`;
+      const bar = (label, value, max, text) => `<div><div class="flex justify-between text-[10px] text-zinc-300"><span class="truncate pr-2">${escHtml(label)}</span><span class="text-zinc-400 whitespace-nowrap">${text}</span></div><div class="h-1.5 rounded bg-zinc-800 overflow-hidden"><div class="h-full bg-brand-yellow" style="width:${max ? Math.max(4, Math.round(value * 100 / max)) : 0}%"></div></div></div>`;
+
+      document.getElementById('dash-today').innerHTML =
+        `<div class="grid grid-cols-2 gap-2">${box('Reservas de hoy', d.reservedToday, '')}${box('Ya llegaron', d.attendedToday, d.reservedToday ? Math.round(d.attendedToday * 100 / d.reservedToday) + '% de las reservas' : '')}${box('Pagos por aprobar', d.pendingPayments, '')}${box('Turnos de nutri', d.nutriToday, 'para hoy')}</div>`
+        + (d.classesToday.length ? `<div class="space-y-1.5 pt-1">${d.classesToday.map(c => bar((c.time ? c.time + ' · ' : '') + c.label, c.attended, c.reserved, `${c.attended} de ${c.reserved}`)).join('')}</div>` : '<p class="text-[11px] text-zinc-500">Hoy todavía no hay reservas.</p>');
+
+      const m = d.month;
+      const maxAct = m.byActivity.length ? m.byActivity[0].reserved : 0;
+      document.getElementById('dash-month').innerHTML =
+        `<div class="grid grid-cols-2 gap-2">${box('Reservas del mes', m.reserved, '')}${box('Asistencia', m.rate === null ? '—' : m.rate + '%', `${m.attended} de ${m.reserved} reservas`)}${box('Alumnos con plan', `${m.withPlan} de ${m.studentsActive}`, `${m.expiring} por vencer`)}${box('Planes vencidos', m.expired, 'para renovar')}</div>`
+        + (m.byActivity.length ? `<h5 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 pt-1">Actividades más reservadas</h5><div class="space-y-1.5">${m.byActivity.map(a => bar(a.label, a.reserved, maxAct, a.reserved + ' reservas')).join('')}</div>` : '');
+
+      const mo = d.money;
+      const maxType = mo.byType.length ? mo.byType[0].amount : 0;
+      const diff = mo.prevTotal ? Math.round((mo.total - mo.prevTotal) * 100 / mo.prevTotal) : null;
+      document.getElementById('dash-money').innerHTML =
+        `<div class="grid grid-cols-2 gap-2">${box('Cobrado en el mes', formatPrice(mo.total), mo.count + ' pagos' + (diff === null ? '' : ` · ${diff >= 0 ? '+' : ''}${diff}% vs. mes anterior`))}${box('Pendiente de aprobar', formatPrice(mo.pendingAmount), mo.pendingCount + ' solicitudes')}${box('Efectivo', formatPrice(mo.cash), '')}${box('Transferencia', formatPrice(mo.transfer), mo.counter ? mo.counter + ' cargados en mostrador' : '')}</div>`
+        + (mo.byType.length ? `<h5 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 pt-1">Por tipo de cobro</h5><div class="space-y-1.5">${mo.byType.map(t => bar(t.label, t.amount, maxType, formatPrice(t.amount))).join('')}</div>` : '<p class="text-[11px] text-zinc-500">Todavía no hay cobros este mes.</p>')
+        + (mo.byPlan.length ? `<h5 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 pt-1">Ingresos por plan</h5><div class="space-y-1.5">${mo.byPlan.map(t => bar(t.label, t.amount, mo.byPlan[0].amount, formatPrice(t.amount))).join('')}</div>` : '');
     }
 
     // ----------------------------------------------------

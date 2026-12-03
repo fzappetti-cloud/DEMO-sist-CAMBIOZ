@@ -134,6 +134,10 @@
     #config-panel.embedded #form-timetable > div.grid { grid-column: 1 / -1; flex: 1 1 100%; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
     #config-panel.embedded input:is([type="time"], [type="number"]) { min-width: 0; }
 
+    /* El turno solo se muestra en celular dentro del Panel Staff: en el alumno le quita alto al marco */
+    .turno-wrap { display: none; }
+    body.staff-shell .turno-wrap { display: flex; }
+    @media (min-width: 1024px) { .turno-wrap { display: flex; } }
     #view-staff.hidden { display: none !important; } /* lg:flex no debe reponer el panel Staff en la Vista Alumno */
     #staff-overlay { display: none; }
     body.staff-menu-open #staff-overlay { display: block; }
@@ -249,7 +253,9 @@
       #student-home-screen .plan-sub { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
     }
     @media (max-width: 1023px) and (max-height: 600px) {
-      #student-home-screen .home-grid-wrap { min-height: 200px; }
+      #student-home-screen .home-grid-wrap { min-height: 168px; }
+      #student-home-screen .home-grid-wrap > div { gap: 0.375rem; }
+      #student-home-screen .home-btn { padding-top: 0; padding-bottom: 0; }
       #student-home-screen .home-install { display: none; }
     }
 
@@ -420,7 +426,7 @@
       </div>
 
       <!-- Turno en cabecera general -->
-      <div class="flex items-center gap-4 text-xs">
+      <div class="turno-wrap items-center gap-4 text-xs">
         <div class="bg-brand-card px-3 py-1.5 rounded-lg border border-brand-border flex items-center gap-2">
           <i class="fa-solid fa-clock text-brand-yellow"></i>
           <span class="text-zinc-300 font-medium" id="header-turno-badge">Mañana</span>
@@ -883,12 +889,11 @@
               <button onclick="openRoutineEntry()" class="col-span-2 btn-glossy rounded-2xl px-2 py-1 home-btn home-btn-main flex items-center justify-center min-h-0"><i class="fa-solid fa-dumbbell text-2xl leading-none"></i><span class="text-[17px] font-black uppercase tracking-wider leading-tight">Entrenamiento</span></button>
               <button onclick="openReservas('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-calendar-plus text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Nueva reserva</span></button>
               <button onclick="openMisReservas('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-calendar-check text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis reservas</span></button>
-              <button onclick="openNutri()" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-apple-whole text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Turno Nutri</span></button>
               <button onclick="openReschedule()" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-calendar-days text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Reprogramar clase</span></button>
-              <button onclick="openPacks('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-ticket text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Comprar pack</span></button>
-              <button onclick="showMyPacks()" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-layer-group text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis packs</span></button>
               <button onclick="goStudentScreen('pagos')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-wallet text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis pagos</span></button>
-              <button onclick="showSoon('Más funciones')" class="btn-glossy-off rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-hourglass-half text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Próximamente</span></button>
+              <button onclick="openPacks('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-ticket text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Comprar pack</span></button>
+              <button onclick="openCredits('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-coins text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Comprar crédito</span></button>
+              <button onclick="openNutri()" class="col-span-2 btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-apple-whole text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Turno Nutri</span></button>
             </div>
           </div>
 
@@ -1023,6 +1028,20 @@
             <img src="logo.webp" alt="CAMBIOZ GYM" class="h-14 w-14 object-contain" />
             <span class="h-0.5 flex-1 bg-brand-yellow/60"></span>
           </div>
+        </div>
+
+        <!-- SCREEN COMPRAR CRÉDITO: una tarjeta por actividad con su precio por crédito y la cantidad a comprar -->
+        <div id="student-credits-screen" class="hidden flex-grow flex flex-col overflow-y-auto pt-4 pb-6 px-4 relative scrollbar-none" style="background: linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.9)), url('background.png') center / cover;">
+          <button onclick="goStudentScreen(creditsBack || 'home')" class="self-start text-[11px] text-zinc-300 hover:text-white font-semibold mb-2 flex items-center gap-1.5 py-1.5"><i class="fa-solid fa-chevron-left"></i> Volver</button>
+          <div class="text-center mb-4">
+            <div class="flex items-center gap-3 justify-center">
+              <span class="h-0.5 flex-1 bg-brand-yellow"></span>
+              <h3 class="text-base font-extrabold uppercase tracking-wide text-white whitespace-nowrap">Comprar crédito</h3>
+              <span class="h-0.5 flex-1 bg-brand-yellow"></span>
+            </div>
+            <p class="text-[11px] text-zinc-300 mt-2">Cada crédito es una clase de la actividad que elijas. Vale hasta el vencimiento de tu plan.</p>
+          </div>
+          <div id="credits-list" class="space-y-3"></div>
         </div>
 
         <!-- SCREEN INSCRIPCIÓN / INFORMAR PAGO / COMPRAR PACK (mismo formulario) -->
@@ -1522,7 +1541,7 @@
             </div>
             <div id="cp-plan-wrap"><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Plan</label><select id="cp-plan" onchange="counterPaymentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
             <div id="cp-pack-wrap" class="hidden"><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Pack</label><select id="cp-pack" onchange="counterPaymentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
-            <div id="cp-credit-wrap" class="hidden"><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Crédito</label><select id="cp-credit" onchange="counterPaymentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+            <div id="cp-credit-wrap" class="hidden flex-wrap gap-2.5"><div class="flex-1 min-w-[12rem]"><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Crédito</label><select id="cp-credit" onchange="counterPaymentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div><div class="w-28"><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Cantidad</label><input type="number" id="cp-qty" min="1" max="20" step="1" value="1" oninput="counterPaymentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div></div>
             <p id="cp-preview" class="text-[11px] text-brand-yellow font-bold"></p>
             <div class="flex items-center gap-3">
               <button type="submit" class="bg-brand-yellow hover:bg-brand-gold text-zinc-950 font-bold px-4 py-2 rounded-xl text-xs">Registrar pago</button>
@@ -1664,10 +1683,10 @@
 
         <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2.5">
           <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-coins text-brand-yellow"></i> Créditos por actividad</h4>
-          <p class="text-[10px] text-zinc-500">Una clase suelta que el alumno puede comprar cuando no le quedan clases o su plan no incluye la actividad. Vence junto con su plan.</p>
+          <p class="text-[10px] text-zinc-500">Precio unitario del crédito de cada clase grupal. El alumno elige la actividad y la cantidad desde "Comprar crédito"; vence junto con su plan.</p>
           <form id="form-credit" onsubmit="handleCreditSubmit(event)" class="flex flex-wrap items-end gap-2.5">
             <div class="flex-1 min-w-[14rem]"><label for="credit-activity" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Actividad</label><select id="credit-activity" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
-            <div class="w-40"><label for="credit-price" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Valor ($)</label><input type="number" id="credit-price" min="1" step="100" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+            <div class="w-40"><label for="credit-price" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Precio por crédito ($)</label><input type="number" id="credit-price" min="1" step="100" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
             <button type="submit" id="credit-submit" class="bg-brand-yellow hover:bg-brand-gold text-zinc-950 font-bold px-4 py-2 rounded-xl text-xs">Agregar crédito</button>
             <button type="button" id="credit-cancel" onclick="resetCreditForm()" class="hidden text-zinc-300 hover:text-white font-bold px-3 py-2 text-xs">Cancelar</button>
             <span id="credit-msg" class="text-[10px]" role="status"></span>
@@ -4631,6 +4650,7 @@
         document.getElementById('student-enroll-screen').classList.add('hidden');
         document.getElementById('student-pagos-screen').classList.add('hidden');
         document.getElementById('student-packs-screen').classList.add('hidden');
+        document.getElementById('student-credits-screen').classList.add('hidden');
         document.getElementById('student-checkin-screen').classList.add('hidden');
         document.getElementById('student-reservas-screen').classList.add('hidden');
         document.getElementById('student-misreservas-screen').classList.add('hidden');
@@ -4682,12 +4702,13 @@
       const enrollScreen = document.getElementById('student-enroll-screen');
       const pagosScreen = document.getElementById('student-pagos-screen');
       const packsScreen = document.getElementById('student-packs-screen');
+      const creditsScreen = document.getElementById('student-credits-screen');
       const checkinScreen = document.getElementById('student-checkin-screen');
       const nutriScreen = document.getElementById('student-nutri-screen');
       const entrenaScreen = document.getElementById('student-entrena-screen');
       const reservasScreen = document.getElementById('student-reservas-screen');
       const misReservasScreen = document.getElementById('student-misreservas-screen');
-      if (['home', 'precios', 'noaccess', 'enroll', 'pagos', 'packs', 'checkin', 'reservas', 'misreservas', 'nutri', 'entrena'].indexOf(studentScreen) !== -1) {
+      if (['home', 'precios', 'noaccess', 'enroll', 'pagos', 'packs', 'credits', 'checkin', 'reservas', 'misreservas', 'nutri', 'entrena'].indexOf(studentScreen) !== -1) {
         routineScreen.classList.add('hidden');
         footerActions.classList.add('hidden');
         homeScreen.classList.toggle('hidden', studentScreen !== 'home');
@@ -4696,6 +4717,7 @@
         enrollScreen.classList.toggle('hidden', studentScreen !== 'enroll');
         pagosScreen.classList.toggle('hidden', studentScreen !== 'pagos');
         packsScreen.classList.toggle('hidden', studentScreen !== 'packs');
+        creditsScreen.classList.toggle('hidden', studentScreen !== 'credits');
         checkinScreen.classList.toggle('hidden', studentScreen !== 'checkin');
         reservasScreen.classList.toggle('hidden', studentScreen !== 'reservas');
         misReservasScreen.classList.toggle('hidden', studentScreen !== 'misreservas');
@@ -4711,6 +4733,7 @@
         else if (studentScreen === 'precios') renderStudentPrecios();
         else if (studentScreen === 'pagos') renderPagos();
         else if (studentScreen === 'packs') renderPacks();
+        else if (studentScreen === 'credits') renderCredits();
         return; // 'enroll' conserva lo que el alumno ya cargó en el formulario
       }
 
@@ -4720,6 +4743,7 @@
       enrollScreen.classList.add('hidden');
       pagosScreen.classList.add('hidden');
       packsScreen.classList.add('hidden');
+      creditsScreen.classList.add('hidden');
       checkinScreen.classList.add('hidden');
       reservasScreen.classList.add('hidden');
       misReservasScreen.classList.add('hidden');
@@ -5799,13 +5823,59 @@
       openMisReservas('home');
       showToast('<strong class="text-brand-yellow">Reprogramar</strong> · Cancelá la clase y reservá otro horario.', 5000);
     }
-    function showMyPacks() {
+    // ---------- Comprar crédito ----------
+    let creditsBack = 'home';
+    let creditQty = {}; // cantidad elegida por oferta
+
+    function openCredits(back) {
       const user = getCurrentStudent();
-      const active = user ? getActiveUserPlan(user.username) : null;
-      const packs = (active && active.packs) || [];
-      if (!packs.length) { openPacks('home'); showToast('Todavía no tenés packs. Elegí uno para comprarlo.', 5000); return; }
-      showToast('<strong class="text-brand-yellow">Mis Packs</strong><br>' + packs.map(p =>
-        escHtml(p.name || 'Pack') + ' · ' + p.classes + ' clases' + (p.valid_until ? ' · vence ' + formatDateAR(p.valid_until) : '')).join('<br>'), 7000);
+      if (!user) return;
+      if (!getActiveUserPlan(user.username)) {
+        showToast('Necesitás un plan activo para comprar créditos. Inscribite primero.', 3500);
+        return;
+      }
+      creditsBack = back || 'home';
+      goStudentScreen('credits');
+    }
+
+    function renderCredits() {
+      const el = document.getElementById('credits-list');
+      const offers = loadCreditOffers().filter(o => creditOfferFor(o.activity_id));
+      if (!offers.length) { el.innerHTML = '<p class="text-xs text-zinc-300 text-center">No hay créditos disponibles por el momento.</p>'; return; }
+      const user = getCurrentStudent();
+      const up = user ? getActiveUserPlan(user.username) : null;
+      el.innerHTML = offers.map(o => {
+        const act = loadActivities().find(a => a.id === o.activity_id);
+        const qty = Math.min(CREDIT_MAX, Math.max(1, creditQty[o.id] || 1));
+        const owned = up ? activityCreditsLeft(user.username, o.activity_id, up) : 0;
+        return `<div class="rounded-2xl border-2 border-brand-yellow bg-black/65 p-3.5 space-y-3 shadow-[0_0_14px_rgba(251,191,36,.15)]">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[15px] font-extrabold uppercase leading-tight text-white break-words">${escHtml(act.name)}</div>
+              <div class="text-[11px] font-semibold uppercase text-brand-yellow mt-0.5">${activityKindLabel(act.kind)}${owned ? ' · tenés ' + owned : ''}</div>
+            </div>
+            <div class="shrink-0 text-right"><div class="text-[10px] uppercase font-bold text-zinc-400">Precio por crédito</div><div class="text-lg font-extrabold text-brand-yellow leading-tight">${formatPrice(o.price)}</div></div>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-1" role="group" aria-label="Cantidad de créditos">
+              <button type="button" onclick="changeCreditQty('${o.id}', -1)" aria-label="Menos" class="h-11 w-11 rounded-xl border border-brand-border text-white text-xl font-bold">−</button>
+              <span class="w-12 text-center text-xl font-extrabold text-white" aria-live="polite">${qty}</span>
+              <button type="button" onclick="changeCreditQty('${o.id}', 1)" aria-label="Más" class="h-11 w-11 rounded-xl border border-brand-border text-white text-xl font-bold">+</button>
+            </div>
+            <div class="text-right"><div class="text-[10px] uppercase font-bold text-zinc-400">Total</div><div class="text-base font-extrabold text-white">${formatPrice(o.price * qty)}</div></div>
+          </div>
+          <button type="button" onclick="buyCredits('${o.id}')" class="btn-glossy w-full rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-coins mr-1.5"></i>Comprar ${qty} crédito${qty === 1 ? '' : 's'}</button>
+        </div>`;
+      }).join('');
+    }
+
+    const CREDIT_MAX = 20;
+    function changeCreditQty(id, delta) {
+      creditQty[id] = Math.min(CREDIT_MAX, Math.max(1, (creditQty[id] || 1) + delta));
+      renderCredits();
+    }
+    function buyCredits(id) {
+      openEnroll('SINGLE', id, 'credits', creditQty[id] || 1);
     }
 
     function showSoon(label) {
@@ -6087,7 +6157,7 @@
     }
     function creditOfferName(offer) {
       const act = loadActivities().find(a => a.id === offer.activity_id);
-      return '1 clase · ' + (act ? act.name : 'Actividad');
+      return 'Crédito · ' + (act ? act.name : 'Actividad');
     }
     // Crea (editId vacío) o edita un crédito. Devuelve { ok, error, offer }.
     function saveCreditOffer(input, editId) {
@@ -7007,7 +7077,7 @@
       openReservaSheet('No se puede reservar', chk.message, null);
       document.getElementById('reserva-sheet-actions').innerHTML = '<div class="flex flex-col gap-2 w-full">'
         + (canPack ? '<button onclick="buyFromReserva(\'PACK\')" class="btn-glossy rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-ticket mr-1.5"></i>Comprar pack</button>' : '')
-        + (offer ? `<button onclick="buyFromReserva('SINGLE', '${escHtml(offer.id)}')" class="btn-glossy rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-coins mr-1.5"></i>Comprar 1 crédito · ${formatPrice(offer.price)}</button>` : '')
+        + (offer ? `<button onclick="buyFromReserva('SINGLE', '${escHtml(offer.id)}')" class="btn-glossy rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-coins mr-1.5"></i>Comprar crédito · ${formatPrice(offer.price)} c/u</button>` : '')
         + '<button onclick="closeReservaSheet()" class="rounded-xl py-3 text-sm font-bold border border-brand-border text-zinc-300">Volver</button></div>';
       return true;
     }
@@ -7015,7 +7085,7 @@
     function buyFromReserva(type, creditId) {
       closeReservaSheet();
       if (type === 'PACK') openPacks('reservas');
-      else openEnroll('SINGLE', creditId, 'reservas');
+      else { creditQty[creditId] = 1; openCredits('reservas'); }
     }
 
     function openReservaSheet(title, text, mode, session) {
@@ -7671,7 +7741,7 @@
       if (prev) sel.value = prev;
       const offers = loadCreditOffers();
       listEl.innerHTML = offers.length ? offers.map(o => `<div class="flex items-center justify-between gap-2 border border-brand-border/50 rounded-xl p-2.5 ${o.active ? '' : 'opacity-50'}">
-          <div class="min-w-0"><div class="font-bold text-white text-xs">${escHtml(creditOfferName(o))} <span class="text-brand-yellow font-semibold">${formatPrice(o.price)}</span></div>${o.active ? '' : '<div class="text-[9px] text-zinc-500">Inactivo</div>'}</div>
+          <div class="min-w-0"><div class="font-bold text-white text-xs">${escHtml(creditOfferName(o))} <span class="text-brand-yellow font-semibold">${formatPrice(o.price)} por crédito</span></div>${o.active ? '' : '<div class="text-[9px] text-zinc-500">Inactivo</div>'}</div>
           <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
             <button onclick="editCredit('${o.id}')" class="text-brand-yellow font-bold text-[10px] uppercase"><i class="fa-solid fa-pen-to-square mr-1"></i>Modificar</button>
             <button onclick="handleToggleCredit('${o.id}')" class="${o.active ? 'text-amber-400' : 'text-emerald-400'} font-bold text-[10px] uppercase">${o.active ? 'Desactivar' : 'Activar'}</button>
@@ -7774,7 +7844,7 @@
     function isPackType(t) { return t === 'PACK' || t === 'CREDIT'; }
 
     function paymentTypeLabel(r) {
-      if (r.type === 'SINGLE') return 'Crédito · ' + (r.activity_name || 'actividad');
+      if (r.type === 'SINGLE') return 'Crédito · ' + (r.activity_name || 'actividad') + (r.credits > 1 ? ' × ' + r.credits : '');
       if (isPackType(r.type)) return r.pack_name ? 'Pack · ' + r.pack_name : 'Pack x' + r.credits + ' clases';
       return r.type === 'RENEW' ? 'Cuota (renovación)' : 'Inscripción';
     }
@@ -7822,8 +7892,10 @@
         const offer = loadCreditOffers().find(o => o.id === input.credit_id);
         if (!offer || !creditOfferFor(offer.activity_id)) return { ok: false, error: 'Ese crédito ya no está disponible.' };
         single = { activity_id: offer.activity_id, activity_name: loadActivities().find(a => a.id === offer.activity_id).name };
-        credits = 1;
-        amount = offer.price;
+        const qty = input.quantity === undefined ? 1 : Number(input.quantity);
+        if (!Number.isInteger(qty) || qty < 1 || qty > 20) return { ok: false, error: 'Elegí entre 1 y 20 créditos.' };
+        credits = qty;
+        amount = offer.price * qty;
       } else {
         if (!active) return { ok: false, error: 'Necesitás un plan activo para comprar un pack.' };
         pack = loadPacks().find(p => p.id === input.pack_id && p.active);
@@ -7985,7 +8057,7 @@
 
     // Abre el formulario. type: 'ENROLL' | 'RENEW' | 'PACK'. itemId: plan (ENROLL) o pack (PACK) elegido.
     // back: pantalla a la que vuelve ('home'|'precios'|'packs'|'pagos').
-    function openEnroll(type, itemId, back) {
+    function openEnroll(type, itemId, back, quantity) {
       const planId = type === 'ENROLL' ? itemId : null;
       const packId = type === 'PACK' ? itemId : null;
       const user = getCurrentStudent();
@@ -8023,7 +8095,7 @@
         if (!offer || !creditOfferFor(offer.activity_id)) { showToast('Ese crédito ya no está disponible.', 3000); return; }
       }
 
-      enrollCtx = { type, planId: planId || null, packId: packId || null, creditId, back: back || 'home' };
+      enrollCtx = { type, planId: planId || null, packId: packId || null, creditId, quantity: Math.min(20, Math.max(1, Math.floor(Number(quantity)) || 1)), back: back || 'home' };
       enrollReceipt = null;
       renderEnrollForm();
       goStudentScreen('enroll');
@@ -8054,7 +8126,7 @@
         if (enrollCtx.planId && plans.some(p => p.id === enrollCtx.planId)) sel.value = enrollCtx.planId;
       } else if (t === 'SINGLE') {
         const offer = loadCreditOffers().find(o => o.id === enrollCtx.creditId);
-        fixed.innerText = offer ? `${creditOfferName(offer)} — ${formatPrice(offer.price)}` : 'Crédito';
+        fixed.innerText = offer ? `${creditOfferName(offer)} × ${enrollCtx.quantity} — ${formatPrice(offer.price * enrollCtx.quantity)}` : 'Crédito';
       } else if (t === 'RENEW') {
         fixed.innerText = activePlan ? `${activePlan.name} — ${formatPrice(activePlan.price)}` : 'Plan vigente';
       } else {
@@ -8096,7 +8168,7 @@
       }
       if (t === 'SINGLE') {
         const o = loadCreditOffers().find(x => x.id === enrollCtx.creditId);
-        return o ? o.price : 0;
+        return o ? o.price * enrollCtx.quantity : 0;
       }
       let plan = null;
       if (t === 'ENROLL') plan = loadPlans().find(p => p.id === document.getElementById('enroll-plan').value);
@@ -8110,7 +8182,7 @@
       $('enroll-total').innerText = formatPrice(computeEnrollAmount());
       let info = '';
       if (t === 'SINGLE') {
-        info = 'Suma 1 clase para esa actividad, válida hasta el vencimiento de tu plan. Podés reservarla cuando el Staff confirme el pago.';
+        info = `Suma ${enrollCtx.quantity} clase${enrollCtx.quantity === 1 ? '' : 's'} para esa actividad, válida${enrollCtx.quantity === 1 ? '' : 's'} hasta el vencimiento de tu plan. Podés reservar cuando el Staff confirme el pago.`;
       } else if (t === 'PACK') {
         const pk = loadPacks().find(p => p.id === enrollCtx.packId);
         info = pk ? `Suma ${pk.classes} clase${pk.classes === 1 ? '' : 's'} a tu plan, válidas ${pk.validity_days} días. No cambia tu plan ni tu vencimiento.` : '';
@@ -8169,12 +8241,14 @@
         plan_id: enrollCtx.type === 'ENROLL' ? document.getElementById('enroll-plan').value : null,
         pack_id: enrollCtx.type === 'PACK' ? enrollCtx.packId : null,
         credit_id: enrollCtx.type === 'SINGLE' ? enrollCtx.creditId : null,
+        quantity: enrollCtx.type === 'SINGLE' ? enrollCtx.quantity : 1,
         method,
         receipt: enrollReceipt ? enrollReceipt.data : null,
         receipt_name: enrollReceipt ? enrollReceipt.name : ''
       });
       if (!res.ok) { showEnrollError(res.error); return; }
       enrollReceipt = null;
+      if (enrollCtx.type === 'SINGLE') creditQty[enrollCtx.creditId] = 1;
       updateResetBadges();
       goStudentScreen('pagos');
       showToast('✅ Solicitud enviada. Queda <strong class="text-brand-yellow">pendiente</strong> hasta que el Staff la confirme.', 3800);
@@ -9016,12 +9090,13 @@
       document.getElementById('cp-plan-wrap').classList.toggle('hidden', type !== 'ENROLL');
       document.getElementById('cp-pack-wrap').classList.toggle('hidden', type !== 'PACK');
       document.getElementById('cp-credit-wrap').classList.toggle('hidden', type !== 'SINGLE');
+      document.getElementById('cp-credit-wrap').classList.toggle('flex', type === 'SINGLE');
       const user = document.getElementById('cp-student').value;
       const prev = document.getElementById('cp-preview');
       let amount = null, note = '';
       if (type === 'ENROLL') { const p = loadPlans().find(x => x.id === document.getElementById('cp-plan').value); amount = p ? p.price : null; }
       else if (type === 'PACK') { const p = loadPacks().find(x => x.id === document.getElementById('cp-pack').value); amount = p ? p.price : null; }
-      else if (type === 'SINGLE') { const o = loadCreditOffers().find(x => x.id === document.getElementById('cp-credit').value); amount = o ? o.price : null; }
+      else if (type === 'SINGLE') { const o = loadCreditOffers().find(x => x.id === document.getElementById('cp-credit').value); amount = o ? o.price * (Math.floor(Number(document.getElementById('cp-qty').value)) || 1) : null; }
       else if (user) {
         const up = getActiveUserPlan(user) || loadUserPlans().filter(u => u.username === user).sort((a, b) => (a.end_date < b.end_date ? 1 : -1))[0];
         const p = up ? loadPlans().find(x => x.id === up.plan_id) : null;
@@ -9040,6 +9115,7 @@
         plan_id: document.getElementById('cp-plan').value,
         pack_id: document.getElementById('cp-pack').value,
         credit_id: document.getElementById('cp-credit').value,
+        quantity: document.getElementById('cp-qty').value,
         method: document.getElementById('cp-method').value
       });
       msg.className = 'text-[10px] ' + (res.ok ? 'text-emerald-400' : 'text-red-300');
@@ -9293,6 +9369,8 @@
 
       document.body.classList.toggle('staff-shell', viewName === 'staff');
       document.body.classList.remove('staff-menu-open');
+      // El encabezado cambia de alto según la vista: se recalcula para que el marco del alumno no quede corto
+      if (typeof syncHeaderHeight === 'function') { syncHeaderHeight(); requestAnimationFrame(syncHeaderHeight); }
 
       if (viewName === 'staff') {
         staffDiv.classList.remove('hidden');

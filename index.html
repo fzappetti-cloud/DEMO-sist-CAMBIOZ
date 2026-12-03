@@ -909,10 +909,9 @@
               <button onclick="openRoutineEntry()" class="col-span-2 btn-glossy rounded-2xl px-2 py-1 home-btn home-btn-main flex items-center justify-center min-h-0"><i class="fa-solid fa-dumbbell text-2xl leading-none"></i><span class="text-[17px] font-black uppercase tracking-wider leading-tight">Entrenamiento</span></button>
               <button onclick="openReservas('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-calendar-plus text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Nueva reserva</span></button>
               <button onclick="openMisReservas('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-calendar-check text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis reservas</span></button>
-              <button onclick="openReschedule()" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-calendar-days text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Reprogramar clase</span></button>
-              <button onclick="goStudentScreen('pagos')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-wallet text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis pagos</span></button>
               <button onclick="openPacks('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-ticket text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Comprar pack</span></button>
               <button onclick="openCredits('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-coins text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Comprar crédito</span></button>
+              <button onclick="goStudentScreen('pagos')" class="col-span-2 btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-wallet text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis pagos</span></button>
               <button onclick="openNutri()" class="col-span-2 btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-apple-whole text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Turno Nutri</span></button>
             </div>
           </div>
@@ -5839,10 +5838,6 @@
       soonToastTimer = setTimeout(() => t.classList.add('hidden'), ms || 2200);
     }
 
-    function openReschedule() {
-      openMisReservas('home');
-      showToast('<strong class="text-brand-yellow">Reprogramar</strong> · Cancelá la clase y reservá otro horario.', 5000);
-    }
     // ---------- Comprar crédito ----------
     let creditsBack = 'home';
     let creditQty = {}; // cantidad elegida por oferta
@@ -7118,8 +7113,7 @@
       if (mode === 'confirm') {
         actions.innerHTML = '<button onclick="confirmReserva()" class="btn-glossy rounded-xl py-3 text-sm font-bold flex-1">Confirmar</button><button onclick="closeReservaSheet()" class="rounded-xl py-3 text-sm font-bold flex-1 border border-brand-border text-zinc-300">Volver</button>';
       } else if (mode === 'cancel' && session) {
-        actions.innerHTML = '<button onclick="cancelSessionReserva()" class="rounded-xl py-3 text-sm font-bold flex-1 border border-red-500/50 text-red-300">Cancelar reserva</button><button onclick="closeReservaSheet()" class="btn-glossy rounded-xl py-3 text-sm font-bold flex-1">Entendido</button>';
-        pendingSession = session;
+        actions.innerHTML = '<button onclick="closeReservaSheet(); openMisReservas(\'reservas\')" class="btn-glossy rounded-xl py-3 text-sm font-bold flex-1">Ver mis reservas</button><button onclick="closeReservaSheet()" class="rounded-xl py-3 text-sm font-bold flex-1 border border-brand-border text-zinc-300">Entendido</button>';
       } else {
         actions.innerHTML = '<button onclick="closeReservaSheet()" class="btn-glossy rounded-xl py-3 text-sm font-bold flex-1">Entendido</button>';
       }
@@ -7143,21 +7137,6 @@
       showToast(`✅ Reservaste <strong class="text-brand-yellow">${escHtml(s.activity_name)}</strong> · ${s.time}`, 3000);
     }
 
-    function cancelSessionReserva() {
-      const user = getCurrentStudent();
-      const s = pendingSession;
-      if (!user || !s) { closeReservaSheet(); return; }
-      const mine = loadReservations().find(r => r.username === user.username && r.status !== 'CANCELLED' && r.time && reservationSessionKey(r) === s.key);
-      closeReservaSheet();
-      if (!mine) return;
-      const res = cancelReservation(mine.id, user.username, nowDate());
-      if (!res.ok) { openReservaSheet('No se puede cancelar', res.error, null); return; }
-      renderReservas();
-      if (studentScreen === 'misreservas') renderMisReservas();
-      showToast('Reserva cancelada.', 2200);
-    }
-
-    // ---------- UI alumno: Mis reservas ----------
     function openMisReservas(back) {
       reservasBack = back || 'home';
       goStudentScreen('misreservas');
@@ -7176,7 +7155,7 @@
           ${done ? '<span class="shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold border bg-emerald-950/50 text-emerald-400 border-emerald-500/40">Presente</span>'
                  : `<button onclick="handleCancelFromList('${r.id}')" class="shrink-0 px-3 py-2 rounded-lg border border-red-500/50 text-red-300 text-[11px] font-bold">Cancelar</button>`}
         </div>`;
-      }).join('') : '<p class="text-xs text-zinc-300">No tenés reservas próximas. Tocá "Reservar una clase" para elegir una.</p>';
+      }).join('') + `<p class="text-[11px] text-zinc-400 pt-1 leading-snug"><i class="fa-solid fa-circle-info text-brand-yellow mr-1"></i>¿Querés cambiar de horario? Cancelá la reserva acá (hasta ${loadReservationRules().cutoff_minutes} minutos antes) y reservá otra clase.</p>` : '<p class="text-xs text-zinc-300">No tenés reservas próximas. Tocá "Reservar una clase" para elegir una.</p>';
     }
 
     function handleCancelFromList(id) {

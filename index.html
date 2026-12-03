@@ -896,8 +896,7 @@
             <p id="noaccess-text" class="text-xs text-zinc-300 mt-2"></p>
           </div>
           <div class="space-y-3">
-            <button onclick="openEnroll('ENROLL', null, 'home')" class="btn-glossy w-full rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-pen-to-square mr-1.5"></i>Inscribirme a un plan</button>
-            <button onclick="goStudentScreen('precios')" class="w-full rounded-xl py-3 text-sm font-bold border border-brand-yellow/50 text-brand-yellow hover:bg-brand-yellow/10"><i class="fa-solid fa-tag mr-1.5"></i>Ver planes y precios</button>
+            <button onclick="openPacks('home')" class="btn-glossy w-full rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-ticket mr-1.5"></i>Comprar pack</button>
           </div>
         </div>
 
@@ -920,8 +919,9 @@
               <button onclick="openRoutineEntry()" class="col-span-2 btn-glossy rounded-2xl px-2 py-1 home-btn home-btn-main flex items-center justify-center min-h-0"><i class="fa-solid fa-dumbbell text-2xl leading-none"></i><span class="text-[17px] font-black uppercase tracking-wider leading-tight">Entrenamiento</span></button>
               <button onclick="openReservas('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-calendar-plus text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Nueva reserva</span></button>
               <button onclick="openMisReservas('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-calendar-check text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis reservas</span></button>
+              <button onclick="openPacks('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-ticket text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Comprar pack</span></button>
               <button onclick="openCredits('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-coins text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Comprar crédito</span></button>
-              <button onclick="goStudentScreen('pagos')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-wallet text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis pagos</span></button>
+              <button onclick="goStudentScreen('pagos')" class="col-span-2 btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-wallet text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis pagos</span></button>
               <button onclick="openNutri()" class="col-span-2 btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-apple-whole text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Turno Nutri</span></button>
             </div>
           </div>
@@ -938,15 +938,15 @@
 
         <!-- SCREEN PRECIOS: tarjetas de planes (tocar una abre la inscripción a ese plan) -->
         <div id="student-precios-screen" class="hidden flex-grow flex flex-col overflow-y-auto pt-4 pb-6 px-4 relative scrollbar-none" style="background: linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.9)), url('background.png') center / cover;">
-          <button onclick="goStudentScreen('home')" class="self-start text-[11px] text-zinc-300 hover:text-white font-semibold mb-2 flex items-center gap-1.5 py-1.5"><i class="fa-solid fa-chevron-left"></i> Inicio</button>
+          <button onclick="goStudentScreen(preciosBack || 'home')" class="self-start text-[11px] text-zinc-300 hover:text-white font-semibold mb-2 flex items-center gap-1.5 py-1.5"><i class="fa-solid fa-chevron-left"></i> Volver</button>
           <div class="text-center mb-4">
             <div class="flex items-center gap-3 justify-center">
               <span class="h-0.5 flex-1 bg-brand-yellow"></span>
-              <h3 class="text-base font-extrabold uppercase tracking-wide text-white whitespace-nowrap">Pases mensuales</h3>
+              <h3 class="text-base font-extrabold uppercase tracking-wide text-white whitespace-nowrap">Comprar pack</h3>
               <span class="h-0.5 flex-1 bg-brand-yellow"></span>
             </div>
             <div class="mt-1 text-[34px] leading-none font-black uppercase tracking-tight"><span class="text-brand-yellow">CAMBIOZ</span><span class="text-white">GYM</span></div>
-            <p class="text-[10px] text-zinc-300 mt-1.5">Tocá un plan para inscribirte</p>
+            <p class="text-[10px] text-zinc-300 mt-1.5">Elegí tu plan o pack para continuar al pago</p>
           </div>
           <div id="precios-list" class="space-y-3"></div>
           <div class="flex items-center gap-3 justify-center mt-5">
@@ -1612,6 +1612,7 @@
       <!-- Pestaña: Planes de membresía -->
       <div id="tab-content-plans" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
         <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
+          <p class="text-[10px] text-zinc-500 order-first">Acá se cargan los planes y los packs que el alumno ve en "Comprar pack". Ejemplos: Plan Full, Pack 8 clases Funcional, Pack 16 clases Musculación. Elegí qué incluye y, si es un pack, la cantidad de clases.</p>
           <h4 id="plan-form-title" class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
             <i class="fa-solid fa-plus text-brand-yellow"></i> Nuevo Plan
           </h4>
@@ -1628,16 +1629,16 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-300">
-              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="plan-musculacion" class="accent-brand-yellow" /> Incluye musculación</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="plan-musculacion" onchange="updatePlanFormState()" class="accent-brand-yellow" /> Incluye musculación</label>
               <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="plan-grupales" onchange="updatePlanFormState()" class="accent-brand-yellow" /> Incluye clases grupales</label>
               <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="plan-active" checked class="accent-brand-yellow" /> Activo</label>
             </div>
             <div id="plan-limit-wrapper" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Límite de clases grupales</label>
+                <label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Cantidad de clases (vacío = ilimitado)</label>
                 <input type="number" id="plan-class-limit" min="1" step="1" oninput="updatePlanFormState()" placeholder="Vacío = ilimitado" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" />
               </div>
-              <div>
+              <div class="hidden">
                 <label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Período del límite</label>
                 <select id="plan-limit-period" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow">
                   <option value="WEEK">Por semana</option>
@@ -5610,6 +5611,10 @@
       const seed = [
         { id: 'p-seed-1', name: 'Musculación Libre', includes_musculacion: true, includes_grupales: false, class_limit: null, limit_period: null, price: 40000, duration_days: 30, features: [], active: true },
         { id: 'p-seed-2', name: 'Mini Tramp', includes_musculacion: false, includes_grupales: true, class_limit: null, limit_period: null, price: 38000, duration_days: 30, features: [], active: true },
+        { id: 'p-seed-4', name: 'Pack 8 clases Funcional', includes_musculacion: false, includes_grupales: true, class_limit: 8, limit_period: 'MONTH', price: 24000, duration_days: 30, features: [], active: true },
+        { id: 'p-seed-5', name: 'Pack 8 clases Musculación', includes_musculacion: true, includes_grupales: false, class_limit: 8, limit_period: 'MONTH', price: 20000, duration_days: 30, features: [], active: true },
+        { id: 'p-seed-6', name: 'Pack 12 clases Funcional', includes_musculacion: false, includes_grupales: true, class_limit: 12, limit_period: 'MONTH', price: 32000, duration_days: 30, features: [], active: true },
+        { id: 'p-seed-7', name: 'Pack 16 clases Musculación', includes_musculacion: true, includes_grupales: false, class_limit: 16, limit_period: 'MONTH', price: 30000, duration_days: 30, features: [], active: true },
         { id: 'p-seed-3', name: 'Salón de Entrenamiento', includes_musculacion: true, includes_grupales: true, class_limit: null, limit_period: null, price: 50000, duration_days: 30, features: ['Clase de funcional', 'Full body', 'Mini tramp', 'Hyrox', 'Musculación libre'], active: true }
       ];
       savePlans(seed);
@@ -5621,9 +5626,10 @@
     }
 
     function describePlanLimit(plan) {
-      if (!plan.includes_grupales) return '';
-      if (plan.class_limit === null || plan.class_limit === undefined) return 'Clases grupales ilimitadas';
-      return `${plan.class_limit} clase${plan.class_limit === 1 ? '' : 's'} grupal${plan.class_limit === 1 ? '' : 'es'} por ${plan.limit_period === 'MONTH' ? 'mes' : 'semana'}`;
+      const n = plan.class_limit;
+      if (n === null || n === undefined) return plan.includes_grupales ? 'Clases grupales ilimitadas' : '';
+      const kind = plan.includes_musculacion && plan.includes_grupales ? '' : (plan.includes_musculacion ? ' de musculación' : ' grupales');
+      return `${n} clase${n === 1 ? '' : 's'}${kind} en ${getPlanDuration(plan)} días`;
     }
 
     // Valida y normaliza los datos del formulario. Devuelve { ok, error, plan }.
@@ -5639,7 +5645,7 @@
       }
       let classLimit = null;
       let limitPeriod = null;
-      if (input.includes_grupales && input.class_limit !== '' && input.class_limit !== null && input.class_limit !== undefined) {
+      if ((input.includes_musculacion || input.includes_grupales) && input.class_limit !== '' && input.class_limit !== null && input.class_limit !== undefined) {
         classLimit = Number(input.class_limit);
         if (!Number.isInteger(classLimit) || classLimit < 1) {
           return { ok: false, error: 'El límite de clases debe ser un entero de 1 o más (o vacío para ilimitado).' };
@@ -5687,9 +5693,18 @@
     // Clases que trae un plan al activarse: su límite si tiene; si incluye grupales sin límite, el promedio
     // mensual proporcional a su vigencia (30 días = 30 clases); null si no incluye clases grupales.
     function planClassAllowance(plan) {
-      if (!plan || !plan.includes_grupales) return null;
-      if (plan.class_limit !== null && plan.class_limit !== undefined) return plan.class_limit;
+      if (!plan) return null;
+      if (plan.class_limit !== null && plan.class_limit !== undefined) return plan.class_limit; // pack de N clases
+      if (!plan.includes_grupales) return null; // musculación libre: sin cupo
       return Math.max(1, Math.round(UNLIMITED_CLASSES_PER_MONTH * getPlanDuration(plan) / 30));
+    }
+
+    // ¿Una clase de este tipo descuenta del cupo del plan? Con cantidad fija (pack) cuentan los tipos que incluye;
+    // sin cantidad, solo se cuentan las grupales (promedio de 30 por mes) y la musculación es libre.
+    function classKindCounts(plan, kind) {
+      if (!plan) return false;
+      if (plan.class_limit !== null && plan.class_limit !== undefined) return kind === 'MUSCULACION' ? !!plan.includes_musculacion : !!plan.includes_grupales;
+      return kind === 'GRUPAL' && !!plan.includes_grupales;
     }
 
     // Texto corto de precio como en el flyer: 40000 -> "$ 40 MIL"; si no es múltiplo de mil, importe completo.
@@ -5777,7 +5792,7 @@
     }
 
     function updatePlanFormState() {
-      const grup = document.getElementById('plan-grupales').checked;
+      const grup = document.getElementById('plan-grupales').checked || document.getElementById('plan-musculacion').checked;
       const limitInput = document.getElementById('plan-class-limit');
       const periodSel = document.getElementById('plan-limit-period');
       const hint = document.getElementById('plan-form-hint');
@@ -5786,8 +5801,8 @@
       const hasLimit = grup && limitInput.value !== '';
       periodSel.disabled = !hasLimit;
       hint.innerText = !grup
-        ? 'El límite de clases aplica solo si el plan incluye clases grupales.'
-        : (hasLimit ? '' : 'Sin límite cargado: las clases grupales son ilimitadas.');
+        ? 'Elegí qué incluye (musculación, grupales o ambas) para poder fijar una cantidad de clases.'
+        : (hasLimit ? 'Es un pack: la cantidad de clases vale durante toda la vigencia.' : 'Sin cantidad: plan libre (en grupales se cuentan 30 por mes).');
     }
 
     function resetPlanForm() {
@@ -5801,7 +5816,7 @@
       document.getElementById('plan-limit-period').value = 'WEEK';
       document.getElementById('plan-duration').value = '30';
       document.getElementById('plan-features').value = '';
-      document.getElementById('plan-form-title').innerHTML = '<i class="fa-solid fa-plus text-brand-yellow"></i> Nuevo Plan';
+      document.getElementById('plan-form-title').innerHTML = '<i class="fa-solid fa-plus text-brand-yellow"></i> Nuevo plan o pack';
       document.getElementById('plan-cancel-btn').classList.add('hidden');
       updatePlanFormState();
     }
@@ -5819,7 +5834,7 @@
       document.getElementById('plan-limit-period').value = p.limit_period || 'WEEK';
       document.getElementById('plan-duration').value = getPlanDuration(p);
       document.getElementById('plan-features').value = (p.features || []).join('\n');
-      document.getElementById('plan-form-title').innerHTML = '<i class="fa-solid fa-pen text-brand-yellow"></i> Editar Plan';
+      document.getElementById('plan-form-title').innerHTML = '<i class="fa-solid fa-pen text-brand-yellow"></i> Editar plan o pack';
       document.getElementById('plan-cancel-btn').classList.remove('hidden');
       updatePlanFormState();
     }
@@ -6021,7 +6036,7 @@
         return;
       }
       if (up) {
-        const subtitle = plan ? (plan.includes_grupales ? describePlanLimit(plan) : 'Acceso libre a sala de musculación') : '';
+        const subtitle = plan ? (describePlanLimit(plan) || 'Acceso libre a sala de musculación') : '';
         const extra = plan && plan.includes_grupales && plan.includes_musculacion ? 'Incluye musculación' : '';
         card.innerHTML = `
           <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
@@ -6096,12 +6111,15 @@
       const el = document.getElementById('precios-list');
       const plans = loadPlans().filter(p => p.active);
       if (!plans.length) { el.innerHTML = '<p class="text-xs text-zinc-300 text-center">No hay planes disponibles por el momento.</p>'; return; }
+      let user = null;
+      try { user = getCurrentStudent(); } catch (e) { user = null; }
+      const current = user ? getActiveUserPlan(user.username) : null;
       el.innerHTML = plans.map(p => offerCardHtml({
         title: planTitleHtml(p.name),
         icon: planIconClass(p),
         heading: true,
-        lines: p.features && p.features.length ? p.features : [],
-        subtitle: p.includes_grupales ? describePlanLimit(p) : '',
+        lines: (describePlanLimit(p) ? [describePlanLimit(p)] : []).concat(p.features && p.features.length ? p.features : []),
+        subtitle: (current && current.plan_id === p.id ? 'Tu plan actual · tocá para renovar' : describePlanLimit(p)) || (p.includes_musculacion ? 'Acceso a sala de musculación' : ''),
         price: formatPriceShort(p.price),
         onclick: `onPlanCardTap('${escHtml(p.id)}')`
       })).join('');
@@ -6303,11 +6321,11 @@
     }
     // ¿La reserva se paga con un crédito suelto? Solo si el plan no la incluye o ya no tiene clases.
     function usesActivityCredit(username, act, plan, up) {
-      return act.kind === 'GRUPAL' && (!activityAllowedForPlan(act, plan) || outOfClasses(username, up)) && activityCreditsLeft(username, act.id, up) > 0;
+      return act.kind === 'GRUPAL' && (!activityAllowedForPlan(act, plan) || (classKindCounts(plan, act.kind) && outOfClasses(username, up))) && activityCreditsLeft(username, act.id, up) > 0;
     }
 
     // Sin clases disponibles no se puede reservar una clase grupal (musculación no descuenta).
-    const NO_CREDITS_MESSAGE = 'No quedan clases disponibles en el plan. Renová el plan o comprá un crédito para seguir reservando.';
+    const NO_CREDITS_MESSAGE = 'No quedan clases disponibles en el plan. Renová el plan, elegí otro pack o comprá un crédito para seguir reservando.';
     function outOfClasses(username, up) {
       if (!up || up.credits_total === null || up.credits_total === undefined) return false;
       return classesUsedInPlan(username, up) >= up.credits_total + (up.credits_extra || 0);
@@ -6336,7 +6354,7 @@
       if (reservationsToday(username).some(r => r.activity_id === act.id)) {
         return { ok: false, error: 'Ya reservaste esa actividad para hoy.' };
       }
-      if (act.kind === 'GRUPAL' && outOfClasses(username, up) && !activityCreditsLeft(username, act.id, up)) return { ok: false, error: NO_CREDITS_MESSAGE };
+      if (classKindCounts(plan, act.kind) && outOfClasses(username, up) && !activityCreditsLeft(username, act.id, up)) return { ok: false, error: NO_CREDITS_MESSAGE };
       const reservation = {
         id: 'res-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
         username, name: student.name, date: isoToday(),
@@ -6426,7 +6444,7 @@
       r.absent_at = nowDate().toISOString();
       r.help_requested = false;
       saveReservations(list);
-      return { ok: true, reservation: r, creditReturned: r.kind === 'GRUPAL' };
+      return { ok: true, reservation: r, creditReturned: reservationCountsClass(r) };
     }
 
     function pendingHelpCount() {
@@ -6668,7 +6686,7 @@
       const present = (id, text) => `<button onclick="handleAdminValidate('${id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 text-[11px] font-bold whitespace-nowrap">${text}</button>`;
       const row = r => {
         const state = r.status === 'ATTENDED' ? badge('Presente', 'bg-emerald-950/50 text-emerald-400 border-emerald-500/40') + `<div class="text-[10px] text-zinc-500 mt-0.5">${attendanceMethodLabel(r.method)}</div>`
-          : r.status === 'ABSENT' ? badge('Ausente', 'bg-red-950/40 text-red-300 border-red-500/40') + `<div class="text-[10px] text-zinc-500 mt-0.5">${r.kind === 'GRUPAL' ? 'Crédito devuelto' : 'Lugar liberado'}</div>`
+          : r.status === 'ABSENT' ? badge('Ausente', 'bg-red-950/40 text-red-300 border-red-500/40') + `<div class="text-[10px] text-zinc-500 mt-0.5">${reservationCountsClass(r) ? 'Clase devuelta' : 'Lugar liberado'}</div>`
           : r.help_requested ? badge('Pidió ayuda', 'bg-red-950/40 text-red-300 border-red-500/40')
           : badge('Falta validar', 'bg-amber-950/40 text-amber-300 border-amber-500/40');
         const actions = r.status === 'RESERVED'
@@ -6678,7 +6696,7 @@
         return '<tr class="border-t border-brand-border/60">'
           + cell('Alumno', `<span class="font-bold text-white">${escHtml(r.name)}</span><div class="text-[10px] text-zinc-500">${escHtml(r.username)}${r.created_by === 'STAFF' ? ' · cargada por recepción' : ''}</div>`)
           + cell('Hora', escHtml(r.time || '—'), 'text-zinc-300')
-          + cell('Clases disponibles', r.kind === 'GRUPAL' && st.remaining !== null ? String(st.remaining) : '—', 'text-zinc-300')
+          + cell('Clases disponibles', reservationCountsClass(r) && st.remaining !== null ? String(st.remaining) : '—', 'text-zinc-300')
           + cell('Estado', state)
           + cell('Acción', actions, 'text-right') + '</tr>';
       };
@@ -6709,7 +6727,7 @@
     function handleAdminAbsent(id) {
       const r = loadReservations().find(x => x.id === id);
       if (!r) return;
-      const detail = r.kind === 'GRUPAL' ? 'Se le devuelve la clase a su saldo.' : 'Se libera su lugar (musculación no descuenta clases).';
+      const detail = reservationCountsClass(r) ? 'Se le devuelve la clase a su saldo.' : 'Se libera su lugar (esta reserva no descuenta clases).';
       const question = `¿Marcar ausente a ${r.name} en ${r.activity_name}${r.time ? ' de las ' + r.time : ''}? ${detail}`;
       if (!appConfirm(question, () => handleAdminAbsent(id))) return;
       const res = markAbsent(id);
@@ -7032,7 +7050,7 @@
       if (bookedCount(session) >= session.capacity) {
         return { ok: false, code: 'FULL', message: 'No quedan lugares disponibles en esta clase.' };
       }
-      if (act.kind === 'GRUPAL' && outOfClasses(username, up) && !activityCreditsLeft(username, act.id, up)) {
+      if (classKindCounts(plan, act.kind) && outOfClasses(username, up) && !activityCreditsLeft(username, act.id, up)) {
         return { ok: false, code: 'NO_CREDITS', message: NO_CREDITS_MESSAGE };
       }
       return { ok: true, code: 'OPEN', message: '' };
@@ -7181,7 +7199,7 @@
       if (!canRenew && !offer) return false;
       openReservaSheet('No se puede reservar', chk.message, null);
       document.getElementById('reserva-sheet-actions').innerHTML = '<div class="flex flex-col gap-2 w-full">'
-        + (canRenew ? '<button onclick="buyFromReserva(\'RENEW\')" class="btn-glossy rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-rotate mr-1.5"></i>Renovar plan</button>' : '')
+        + (canRenew ? '<button onclick="buyFromReserva(\'RENEW\')" class="btn-glossy rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-rotate mr-1.5"></i>Renovar plan</button><button onclick="buyFromReserva(\'PACK\')" class="btn-glossy rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-ticket mr-1.5"></i>Comprar pack</button>' : '')
         + (offer ? `<button onclick="buyFromReserva('SINGLE', '${escHtml(offer.id)}')" class="btn-glossy rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-coins mr-1.5"></i>Comprar crédito · ${formatPrice(offer.price)} c/u</button>` : '')
         + '<button onclick="closeReservaSheet()" class="rounded-xl py-3 text-sm font-bold border border-brand-border text-zinc-300">Volver</button></div>';
       return true;
@@ -7190,6 +7208,7 @@
     function buyFromReserva(type, creditId) {
       closeReservaSheet();
       if (type === 'RENEW') openEnroll('RENEW', null, 'reservas');
+      else if (type === 'PACK') openPacks('reservas');
       else { creditQty[creditId] = 1; openCredits('reservas'); }
     }
 
@@ -7739,15 +7758,11 @@
     let packsBack = 'home';
 
     // "Comprar pack": muestra las tarjetas de packs (requiere un plan activo al que sumar las clases).
+    // "Comprar pack": muestra todos los planes y packs que ofrece el gimnasio para elegir.
+    let preciosBack = 'home';
     function openPacks(back) {
-      const user = getCurrentStudent();
-      if (!user) return;
-      if (!getActiveUserPlan(user.username)) {
-        showToast('Necesitás un plan activo para comprar un pack. Inscribite primero.', 3500);
-        return;
-      }
-      packsBack = back || 'home';
-      goStudentScreen('packs');
+      preciosBack = back || 'home';
+      goStudentScreen('precios');
     }
 
     function closePacks() { goStudentScreen(packsBack || 'home'); }
@@ -8035,8 +8050,7 @@
       let plan = null, amount = 0, credits = 0, pack = null, single = null;
 
       if (type === 'ENROLL') {
-        if (active) return { ok: false, error: 'Ya tenés un plan activo.' };
-        plan = plans.find(p => p.id === input.plan_id && p.active);
+        plan = plans.find(p => p.id === input.plan_id && p.active); // con un plan vigente, el nuevo lo reemplaza al confirmarse
         if (!plan) return { ok: false, error: 'Elegí un plan disponible.' };
         if (hasPendingPayment(username, 'ENROLL')) return { ok: false, error: 'Ya tenés una inscripción pendiente de confirmación.' };
         amount = plan.price;
@@ -8130,7 +8144,6 @@
       };
 
       if (req.type === 'ENROLL') {
-        if (active) return { ok: false, error: 'El alumno ya tiene un plan activo. Rechazá la solicitud o quitale el plan primero.' };
         if (!plan) return { ok: false, error: 'El plan de la solicitud ya no existe.' };
         startMembership();
       } else if (req.type === 'RENEW') {
@@ -8227,15 +8240,7 @@
       const user = getCurrentStudent();
       if (!user) return;
       const active = getActiveUserPlan(user.username);
-      if (type === 'ENROLL' && active) {
-        if (planId && planId === active.plan_id) {
-          type = 'RENEW'; // tocó la tarjeta de su propio plan: es una renovación
-        } else {
-          const cur = loadPlans().find(p => p.id === active.plan_id);
-          showToast(`Ya tenés el plan <strong class="text-brand-yellow">${escHtml(cur ? cur.name : 'vigente')}</strong>. Para cambiar de plan consultá en recepción.`, 3500);
-          return;
-        }
-      }
+      if (type === 'ENROLL' && active && planId && planId === active.plan_id) type = 'RENEW'; // tocó su propio plan: renueva
       if (type === 'ENROLL' && hasPendingPayment(user.username, 'ENROLL')) {
         showToast('Ya tenés una inscripción pendiente de confirmación.', 3000);
         goStudentScreen('pagos');
@@ -8352,7 +8357,9 @@
         info = pk ? `Suma ${pk.classes} clase${pk.classes === 1 ? '' : 's'} a tu plan, válidas ${pk.validity_days} días. No cambia tu plan ni tu vencimiento.` : '';
       } else if (t === 'ENROLL') {
         const p = loadPlans().find(x => x.id === $('enroll-plan').value);
-        info = p ? `Vigencia: ${getPlanDuration(p)} días desde la confirmación.` : '';
+        const user = getCurrentStudent();
+        const hasPlan = user && getActiveUserPlan(user.username);
+        info = p ? `Vigencia: ${getPlanDuration(p)} días desde la confirmación.${hasPlan ? ' Reemplaza tu plan actual.' : ''}` : '';
       } else {
         const user = getCurrentStudent();
         const a = user ? getActiveUserPlan(user.username) : null;
@@ -8463,7 +8470,8 @@
 
       $('pagos-actions').innerHTML = active
         ? `<button onclick="openEnroll('RENEW', null, 'pagos')" class="btn-glossy rounded-xl py-3 text-xs font-bold"><i class="fa-solid fa-rotate mr-1.5"></i>Renovar plan</button>
-           <button onclick="openCredits('pagos')" class="btn-glossy rounded-xl py-3 text-xs font-bold"><i class="fa-solid fa-coins mr-1.5"></i>Comprar crédito</button>`
+           <button onclick="openPacks('pagos')" class="btn-glossy rounded-xl py-3 text-xs font-bold"><i class="fa-solid fa-ticket mr-1.5"></i>Comprar pack</button>
+           <button onclick="openCredits('pagos')" class="btn-glossy col-span-2 rounded-xl py-3 text-xs font-bold"><i class="fa-solid fa-coins mr-1.5"></i>Comprar crédito</button>`
         : `<button onclick="openEnroll('ENROLL', null, 'pagos')" class="btn-glossy col-span-2 rounded-xl py-3 text-sm font-bold"><i class="fa-solid fa-pen-to-square mr-1.5"></i>Inscribirme</button>`;
 
       const list = paymentsForUser(user.username);
@@ -8968,7 +8976,7 @@
       { id: 'general', label: 'Ajustes y Personalización', icon: 'fa-gears', tabs: [['templates', 'Plantillas y rutinas'], ['add-exercise', 'Ejercicios'], ['students', 'Alumnos']] },
       { id: 'alumnos', label: 'Alumnos y estado del plan', icon: 'fa-users-gear', menu: 'Altas, bajas y estado del plan de cada alumno', tabs: [['students', 'Alumnos']] },
       { id: 'clases', label: 'Clases y asistencia', icon: 'fa-calendar-days', menu: 'Horarios, cupos, reservas, asistencia y QR', tabs: [['reservations', 'Horarios y reglas'], ['attendance', 'Asistencia del día']] },
-      { id: 'pagos', label: 'Planes y pagos', icon: 'fa-money-bill-transfer', menu: 'Cliente nuevo, planes, créditos y cobros', tabs: [['newclient', 'Cliente nuevo'], ['plans', 'Planes'], ['credits', 'Créditos'], ['payments', 'Pagos']] },
+      { id: 'pagos', label: 'Planes y pagos', icon: 'fa-money-bill-transfer', menu: 'Cliente nuevo, planes, créditos y cobros', tabs: [['newclient', 'Cliente nuevo'], ['plans', 'Planes y packs'], ['credits', 'Créditos'], ['payments', 'Pagos']] },
       { id: 'nutri', label: 'Turnos de nutri', icon: 'fa-apple-whole', menu: 'Agenda y horario de la nutricionista', tabs: [['nutri', 'Agenda']] },
       { id: 'seguimiento', label: 'Seguimiento de alumnos', icon: 'fa-chart-line', menu: 'Quién viene, quién dejó de venir y a quién llamar', tabs: [['tracking', 'Alumnos']] },
       { id: 'tablero', label: 'Tablero de control', icon: 'fa-chart-pie', menu: 'El día, el mes y los cobros', tabs: [['dashboard', 'Día, mes y cobros']] }
@@ -9044,8 +9052,16 @@
     // Clases del plan en uso: reservas grupales dentro de su vigencia, asistidas o pendientes.
     // Las canceladas y las marcadas como ausente no cuentan (el crédito vuelve al alumno).
     function classesUsedInPlan(username, up) {
-      return loadReservations().filter(r => r.username === username && (r.status === 'ATTENDED' || r.status === 'RESERVED') && r.kind === 'GRUPAL' && r.paid_with !== 'CREDIT'
-        && r.date >= up.start_date && r.date <= up.end_date).length;
+      const plan = loadPlans().find(p => p.id === up.plan_id);
+      return loadReservations().filter(r => r.username === username && (r.status === 'ATTENDED' || r.status === 'RESERVED') && classKindCounts(plan, r.kind)
+        && r.paid_with !== 'CREDIT' && r.date >= up.start_date && r.date <= up.end_date).length;
+    }
+
+    // ¿Esta reserva usa una clase (del plan o de un crédito)? Si no, ausente solo libera el lugar.
+    function reservationCountsClass(r) {
+      if (r.paid_with === 'CREDIT') return true;
+      const up = getActiveUserPlan(r.username);
+      return classKindCounts(up ? loadPlans().find(pl => pl.id === up.plan_id) : null, r.kind);
     }
 
     // { key: 'OK'|'EXPIRING'|'EXPIRED'|'NONE', label, planName, end_date, days_left, total, used, remaining }

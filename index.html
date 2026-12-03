@@ -4563,8 +4563,7 @@
       }
 
       studentScreen = 'home';
-      alert(`👋 ¡Bienvenido de nuevo, ${user.name}!`);
-      renderStudentView();
+      renderStudentView(); // sin cartel de bienvenida: el inicio ya dice "Hola, nombre"
     }
 
     function triggerMockBiometric() {
@@ -9288,6 +9287,30 @@
       switchConfigTab(tab);
     }
 
+    // ---------- Reiniciar el demo ----------
+    // Borra todo lo que el demo guardó en este navegador (alumnos, pagos, reservas, planes, rutinas, videos y sesión)
+    // y recarga la página: vuelven los datos de ejemplo del inicio.
+    function handleResetDemo() {
+      const question = '¿Reiniciar el demo? Se borra todo lo cargado: alumnos, planes, reservas, pagos, rutinas y videos. Vuelven los datos de ejemplo. No se puede deshacer.';
+      if (!appConfirm(question, () => handleResetDemo())) return;
+      resetDemoData();
+    }
+
+    function resetDemoData() {
+      [localStorage, sessionStorage].forEach(store => {
+        const keys = [];
+        for (let i = 0; i < store.length; i++) keys.push(store.key(i));
+        keys.filter(k => String(k).indexOf('cambioz_') === 0).forEach(k => store.removeItem(k));
+      });
+      let done = false;
+      const finish = () => { if (!done) { done = true; window.location.replace(window.location.pathname); } };
+      try {
+        const req = indexedDB.deleteDatabase(DB_NAME); // videos de ejercicios cargados
+        req.onsuccess = req.onerror = req.onblocked = finish;
+      } catch (e) { finish(); }
+      setTimeout(finish, 1200);
+    }
+
     // ---------- Diseño de PC: menú lateral + área de trabajo ----------
     const STAFF_SIDEBAR = ['tablero', 'rutinas', 'general', 'alumnos', 'clases', 'pagos', 'nutri', 'seguimiento'];
     let staffScreen = 'tablero'; // pantalla elegida en el menú lateral
@@ -9327,7 +9350,12 @@
           const on = staffScreen === id;
           return `<button type="button" onclick="showStaffScreen('${id}')" ${on ? 'aria-current="page"' : ''} class="w-full flex items-center gap-3 text-left px-3.5 py-3 rounded-xl text-xs font-bold transition-all duration-200 ${on ? 'bg-brand-yellow text-zinc-950 font-extrabold shadow-md' : 'text-zinc-300 hover:bg-zinc-800/80 hover:text-white'}">
             <i class="fa-solid ${entry.icon} text-sm w-5 text-center"></i><span class="flex-grow">${entry.label}</span>${configBadgeHtml(n)}</button>`;
-        }).join('') + '</nav>';
+        }).join('') + `</nav>
+        <div class="p-3 pt-0 mt-2 border-t border-zinc-700/60">
+          <button type="button" onclick="handleResetDemo()" class="w-full mt-3 flex items-center gap-3 text-left px-3.5 py-3 rounded-xl text-xs font-bold text-red-300 border border-red-500/40 hover:bg-red-500/10 transition-colors">
+            <i class="fa-solid fa-rotate-left text-sm w-5 text-center"></i><span class="flex-grow">Reiniciar demo</span></button>
+          <p class="text-[11px] text-zinc-400 mt-2 px-1 leading-snug">Borra todo lo cargado y vuelve a los datos de ejemplo.</p>
+        </div>`;
     }
 
     function dockConfigPanel() {

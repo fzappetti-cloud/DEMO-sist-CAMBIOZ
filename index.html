@@ -1501,6 +1501,27 @@
         </div>
       </div>
 
+      <!-- Módulo: Turnos de nutri · Consultas y precios -->
+      <div id="tab-content-nutritypes" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
+          <h4 id="nt-form-title" class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-tags text-brand-yellow"></i> Nueva consulta</h4>
+          <p class="text-[10px] text-zinc-500">Armá los tipos de consulta que ofrece la nutricionista. El alumno los ve al pedir turno y paga por transferencia o efectivo. Una consulta con varias sesiones (por ejemplo, seguimiento mensual) se paga una vez y los turnos siguientes ya no se cobran.</p>
+          <form id="form-nutri-type" onsubmit="handleSaveNutriType(event)" class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
+            <div class="col-span-2"><label for="nt-name" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Nombre</label><input type="text" id="nt-name" maxlength="60" placeholder="Ej: Consulta individual" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+            <div><label for="nt-price" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Precio ($)</label><input type="number" id="nt-price" min="1" step="1" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+            <div><label for="nt-sessions" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Consultas incluidas</label><input type="number" id="nt-sessions" min="1" max="12" step="1" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+            <div class="col-span-2"><label for="nt-desc" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Qué incluye</label><input type="text" id="nt-desc" maxlength="160" placeholder="Texto corto que ve el alumno" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+            <div><label for="nt-validity" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Vigencia (días)</label><input type="number" id="nt-validity" min="1" max="365" step="1" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+            <div class="flex items-center gap-2"><button type="submit" class="bg-brand-yellow hover:bg-brand-gold text-zinc-950 font-bold px-4 py-2.5 rounded-xl text-xs">Guardar</button><button type="button" onclick="resetNutriTypeForm()" class="bg-brand-card hover:bg-zinc-800 border border-brand-border text-zinc-200 font-bold px-3 py-2.5 rounded-xl text-xs">Limpiar</button></div>
+            <span id="nt-msg" class="col-span-2 md:col-span-4 text-[11px]" role="status"></span>
+          </form>
+        </div>
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-list text-brand-yellow"></i> Consultas que se ofrecen</h4>
+          <div id="nt-list" class="space-y-2"></div>
+        </div>
+      </div>
+
       <!-- Módulo: Turnos de nutri · Fichas -->
       <div id="tab-content-nutrificha" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
         <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
@@ -3522,7 +3543,7 @@
       const contentRes = document.getElementById('tab-content-reservations');
       if (tabRes) tabRes.className = "flex-grow py-2.5 text-center text-zinc-400 hover:text-white";
       if (contentRes) contentRes.classList.add('hidden');
-      ['nutri', 'nutriavail', 'nutrificha', 'nutriplan', 'tracking', 'dashboard', 'packs', 'credits', 'newclient'].forEach(k => { const c = document.getElementById('tab-content-' + k); if (c) c.classList.add('hidden'); });
+      ['nutri', 'nutriavail', 'nutritypes', 'nutrificha', 'nutriplan', 'tracking', 'dashboard', 'packs', 'credits', 'newclient'].forEach(k => { const c = document.getElementById('tab-content-' + k); if (c) c.classList.add('hidden'); });
 
       // Restablecer estilos de botones de pestañas
       if (tabSettings) tabSettings.className = "flex-grow py-2.5 text-center text-zinc-400 hover:text-white";
@@ -3587,6 +3608,9 @@
       } else if (tabName === 'nutriavail') {
         const c = document.getElementById('tab-content-nutriavail'); if (c) c.classList.remove('hidden');
         fillNutriAvailability();
+      } else if (tabName === 'nutritypes') {
+        const c = document.getElementById('tab-content-nutritypes'); if (c) c.classList.remove('hidden');
+        fillNutriTypes();
       } else if (tabName === 'nutrificha') {
         const c = document.getElementById('tab-content-nutrificha'); if (c) c.classList.remove('hidden');
         fillNutriFicha();
@@ -7652,13 +7676,14 @@
     }
 
     // El alumno pide un turno (presencial o virtual). Devuelve { ok, error, turn }.
-    function requestNutriTurn(username, date, time, reason, now, mode) {
+    function requestNutriTurn(username, date, time, reason, now, mode, extra) {
       const student = JSON.parse(localStorage.getItem('cambioz_students_db') || '[]').find(s => s.username === username);
       if (!student) return { ok: false, error: 'Alumno no encontrado.' };
       if (nutriMyUpcoming(username, now).length) return { ok: false, error: 'Ya tenés un turno con la nutricionista. Cancelalo si querés pedir otro.' };
       const err = nutriSlotError(date, time, now);
       if (err) return { ok: false, error: err };
       const turn = buildNutriTurn(student, date, time, NUTRI_REASONS.indexOf(reason) === -1 ? NUTRI_REASONS[0] : reason, mode, 'CONSULTA', 'STUDENT');
+      Object.assign(turn, extra || {});
       const list = loadNutriTurns();
       list.push(turn);
       saveNutriTurns(list);
@@ -7672,6 +7697,7 @@
       const err = nutriSlotError(date, time, now);
       if (err) return { ok: false, error: err };
       const turn = buildNutriTurn(student, date, time, NUTRI_CONTROL_REASON, mode, 'CONTROL', 'STAFF');
+      turn.pay_status = 'INCLUDED';
       const list = loadNutriTurns();
       list.push(turn);
       saveNutriTurns(list);
@@ -7684,6 +7710,11 @@
       if (!t || t.status !== 'RESERVED') return { ok: false, error: 'El turno no existe o ya estaba cancelado.' };
       t.status = 'CANCELLED';
       saveNutriTurns(list);
+      if (t.pay_req_id && (t.pay_status === 'PAID' || t.pay_status === 'COVERED')) {
+        const pays = loadPayments();
+        const p = pays.find(r => r.id === t.pay_req_id && r.status === 'CONFIRMED');
+        if (p) { p.nutri_sessions_left = Math.min(p.nutri_sessions || 1, (p.nutri_sessions_left || 0) + 1); savePayments(pays); }
+      }
       return { ok: true };
     }
 
@@ -7695,6 +7726,122 @@
       const dayDiff = daysBetweenIso(nutriIsoOf(n), turn.date);
       if (dayDiff > 2) return null;
       return { turn, dayDiff, label: dayDiff === 0 ? 'hoy' : dayDiff === 1 ? 'mañana' : 'pasado mañana', control: turn.kind === 'CONTROL' };
+    }
+
+    // ---------- Tipos de consulta y pago (los arma la nutricionista; el alumno elige y paga al pedir el turno) ----------
+    //   cambioz_nutri_types -> [{ id, name, desc, price, sessions, validity_days, active }]
+    //   sessions = consultas que incluye (1 = consulta individual; 4 = consulta y seguimiento mensual).
+    //   El pago es una solicitud de tipo 'NUTRI' (cambioz_payment_requests) que el Staff confirma. Al confirmarse, las consultas
+    //   que sobran quedan disponibles (nutri_sessions_left) hasta period_end, y los turnos siguientes no se vuelven a pagar.
+    //   Turno: pay_status 'PENDING' (pago sin confirmar) | 'PAID' | 'COVERED' (usa una consulta ya paga) | 'INCLUDED' (control del Staff)
+    const DEFAULT_NUTRI_TYPES = [
+      { id: 'nty-individual', name: 'Consulta individual', desc: 'Una consulta de 30 minutos con la nutricionista.', price: 15000, sessions: 1, validity_days: 30, active: true },
+      { id: 'nty-mensual', name: 'Consulta y seguimiento mensual', desc: 'Primera consulta y 3 controles de seguimiento durante el mes.', price: 45000, sessions: 4, validity_days: 30, active: true }
+    ];
+
+    function loadNutriTypes() {
+      const raw = localStorage.getItem('cambioz_nutri_types');
+      if (raw === null) return DEFAULT_NUTRI_TYPES.map(t => Object.assign({}, t));
+      try { const l = JSON.parse(raw); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+    }
+    function saveNutriTypes(list) { localStorage.setItem('cambioz_nutri_types', JSON.stringify(list)); }
+    function activeNutriTypes() { return loadNutriTypes().filter(t => t.active); }
+    function nutriSessionsLabel(n) { return n === 1 ? '1 consulta' : n + ' consultas'; }
+
+    // Alta o edición. Devuelve { ok, error, type }.
+    function saveNutriType(input, editId) {
+      const name = String(input.name || '').trim();
+      if (name.length < 3) return { ok: false, error: 'Escribí un nombre (mínimo 3 letras).' };
+      const price = Number(input.price);
+      if (!Number.isInteger(price) || price < 1 || price > 99999999) return { ok: false, error: 'El precio debe ser un número entero mayor a 0.' };
+      const sessions = Number(input.sessions);
+      if (!Number.isInteger(sessions) || sessions < 1 || sessions > 12) return { ok: false, error: 'Las consultas incluidas van de 1 a 12.' };
+      const validity = Number(input.validity_days);
+      if (!Number.isInteger(validity) || validity < 1 || validity > 365) return { ok: false, error: 'La vigencia va de 1 a 365 días.' };
+      const list = loadNutriTypes();
+      if (list.some(t => t.id !== editId && t.name.toLowerCase() === name.toLowerCase())) return { ok: false, error: 'Ya existe una consulta con ese nombre.' };
+      const rec = { name: name.slice(0, 60), desc: String(input.desc || '').trim().slice(0, 160), price, sessions, validity_days: validity };
+      let type;
+      if (editId) {
+        type = list.find(t => t.id === editId);
+        if (!type) return { ok: false, error: 'La consulta ya no existe.' };
+        Object.assign(type, rec);
+      } else {
+        type = Object.assign({ id: 'nty-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), active: true }, rec);
+        list.push(type);
+      }
+      saveNutriTypes(list);
+      return { ok: true, type };
+    }
+
+    function setNutriTypeActive(id, active) {
+      const list = loadNutriTypes();
+      const t = list.find(x => x.id === id);
+      if (!t) return { ok: false, error: 'La consulta ya no existe.' };
+      t.active = !!active;
+      saveNutriTypes(list);
+      return { ok: true };
+    }
+
+    // Pago confirmado con consultas disponibles a la fecha del turno (la que vence antes se usa primero).
+    function nutriCoverage(username, dateIso) {
+      return loadPayments().filter(r => r.type === 'NUTRI' && r.username === username && r.status === 'CONFIRMED'
+        && r.nutri_sessions_left > 0 && (!r.period_end || r.period_end >= dateIso))
+        .sort((a, b) => ((a.period_end || '9') < (b.period_end || '9') ? -1 : 1))[0] || null;
+    }
+
+    // Turno con una consulta ya paga (seguimiento mensual). Devuelve { ok, error, turn }.
+    function bookNutriCovered(username, date, time, reason, mode, now) {
+      const cov = nutriCoverage(username, date);
+      if (!cov) return { ok: false, error: 'No tenés consultas disponibles. Elegí un tipo de consulta y pagala.' };
+      const res = requestNutriTurn(username, date, time, reason, now, mode, { pay_status: 'COVERED', pay_req_id: cov.id, type_id: cov.nutri_type_id, type_name: cov.nutri_type_name });
+      if (!res.ok) return res;
+      const pays = loadPayments();
+      const p = pays.find(r => r.id === cov.id);
+      p.nutri_sessions_left -= 1;
+      savePayments(pays);
+      return res;
+    }
+
+    // Solicitud de pago de una consulta: reserva el turno y deja el pago PENDING hasta que el Staff lo confirme.
+    function createNutriPaymentRequest(input, student, method) {
+      const type = loadNutriTypes().find(t => t.id === input.nutri_type_id && t.active);
+      if (!type) return { ok: false, error: 'Elegí un tipo de consulta disponible.' };
+      let receipt = null, receiptName = '';
+      if (method === 'TRANSFER' && !input.counter) {
+        receipt = String(input.receipt || '');
+        if (!RECEIPT_REGEX.test(receipt)) return { ok: false, error: 'Adjuntá el comprobante de la transferencia (imagen).' };
+        if (receipt.length > MAX_RECEIPT_CHARS) return { ok: false, error: 'El comprobante es muy pesado. Probá con una captura más liviana.' };
+        receiptName = String(input.receipt_name || 'comprobante').slice(0, 60);
+      }
+      const id = 'pay-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const booked = requestNutriTurn(student.username, input.date, input.time, input.reason, input.now, input.mode, { pay_status: 'PENDING', pay_req_id: id, type_id: type.id, type_name: type.name });
+      if (!booked.ok) return booked;
+      const request = {
+        id, username: student.username, name: student.name, type: 'NUTRI',
+        plan_id: null, pack_id: null, pack_name: '', pack_validity_days: null, credits: 0, activity_id: null, activity_name: '',
+        nutri_type_id: type.id, nutri_type_name: type.name, nutri_sessions: type.sessions, nutri_validity_days: type.validity_days,
+        nutri_sessions_left: null, turn_id: booked.turn.id,
+        amount: type.price, method, receipt, receipt_name: receiptName,
+        status: 'PENDING', created_at: new Date().toISOString(), resolved_at: null, note: '', counter: !!input.counter
+      };
+      try {
+        const list = loadPayments();
+        list.push(request);
+        savePayments(list);
+      } catch (e) {
+        cancelNutriTurn(booked.turn.id, null);
+        return { ok: false, error: 'No se pudo guardar la solicitud (el navegador no tiene espacio). Probá con un comprobante más liviano.' };
+      }
+      return { ok: true, request, turn: booked.turn };
+    }
+
+    // Etiqueta del estado de pago de un turno (vacía si no corresponde, p. ej. controles del Staff).
+    function nutriPayInfo(t) {
+      if (t.pay_status === 'PENDING') return { label: 'Pago pendiente de confirmación', cls: 'border-amber-500/50 text-amber-300' };
+      if (t.pay_status === 'PAID') return { label: 'Pago confirmado', cls: 'border-emerald-500/50 text-emerald-300' };
+      if (t.pay_status === 'COVERED') return { label: 'Incluida en el seguimiento mensual', cls: 'border-sky-500/50 text-sky-300' };
+      return null;
     }
 
     // ---------- Fichas del alumno (la completa la nutricionista en la entrevista) ----------
@@ -7843,16 +7990,19 @@
     let nutriTime = null;
     let nutriReason = NUTRI_REASONS[0];
     let nutriMode = 'PRESENCIAL';
+    let nutriTypeId = null;      // tipo de consulta elegido
+    let nutriDraft = null;       // turno elegido que espera el pago { date, time, mode, reason }
     let nutriPlanOpen = null;    // plan con la vista abierta
 
     function openNutri() {
-      nutriDay = null; nutriTime = null; nutriReason = NUTRI_REASONS[0]; nutriMode = 'PRESENCIAL'; nutriPage = 0; nutriOpen = false; nutriPlanOpen = null;
+      nutriDay = null; nutriTime = null; nutriReason = NUTRI_REASONS[0]; nutriMode = 'PRESENCIAL'; nutriPage = 0; nutriOpen = false; nutriPlanOpen = null; nutriTypeId = null; nutriDraft = null;
       goStudentScreen('nutri');
     }
 
     function pickNutriDay(iso) { nutriDay = iso; nutriTime = null; renderNutri(); }
     function pickNutriTime(t) { nutriTime = t; renderNutri(); }
     function pickNutriReason(r) { nutriReason = r; renderNutri(); }
+    function pickNutriType(id) { nutriTypeId = id; renderNutri(); }
     function pickNutriMode(m) { nutriMode = m; renderNutri(); }
     function toggleNutriCalendar() { nutriOpen = !nutriOpen; renderNutri(); }
     function setNutriView(v) { nutriView = v; nutriPage = 0; nutriDay = null; nutriTime = null; renderNutri(); }
@@ -7929,6 +8079,7 @@
         <div class="h-12 w-12 shrink-0 rounded-full border-2 border-brand-yellow/80 flex items-center justify-center text-brand-yellow"><i class="fa-solid fa-apple-whole text-xl"></i></div>
         <div class="min-w-0"><div class="text-sm font-extrabold text-white">${escHtml(cfg.name)}</div>
         <div class="text-[11px] text-zinc-400">Consulta de ${cfg.step} minutos · presencial o virtual</div></div></div>`;
+      html += nutriCoverageHtml(user);
 
       if (mine) {
         const alert = nutriAlertFor(user.username, now);
@@ -7940,7 +8091,7 @@
           <div class="text-4xl font-black text-white leading-none mt-1">${mine.time}</div>
           <div class="text-sm font-bold text-white mt-1.5">${formatDayLong(mine.date)}</div>
           <div class="inline-block mt-2 px-3 py-1 rounded-full border border-emerald-400/50 text-[11px] font-bold text-emerald-200">${nutriModeLabel(mine.mode)}</div>
-          <div class="text-[11px] text-zinc-300 mt-2">${escHtml(mine.reason)} · ${escHtml(cfg.name)}</div>
+          <div class="text-[11px] text-zinc-300 mt-2">${escHtml(mine.reason)} · ${escHtml(cfg.name)}</div>${nutriPayBadgeHtml(mine)}
           <div class="text-[10px] text-zinc-400 mt-1">${mine.mode === 'VIRTUAL' ? 'La nutricionista te comparte el enlace de la videollamada.' : 'Llegá 5 minutos antes.'}</div></div>
           <button onclick="handleCancelNutri('${mine.id}')" class="w-full rounded-xl py-3 text-sm font-bold border border-red-500/50 text-red-300 mb-4">Cancelar turno</button>`;
         html += nutriPlansHtml(user, cfg);
@@ -7953,6 +8104,10 @@
       // Calendario desplegable
       html += `<button type="button" onclick="toggleNutriCalendar()" aria-expanded="${nutriOpen}" class="w-full flex items-center justify-between gap-2 btn-glossy rounded-xl px-4 py-3.5 text-sm font-bold mb-3"><span><i class="fa-solid fa-calendar-days mr-2"></i>Pedir turno</span><i class="fa-solid fa-chevron-${nutriOpen ? 'up' : 'down'}"></i></button>`;
       if (!nutriOpen) { body.innerHTML = html; return; }
+      const covered = !!nutriCoverage(user.username, isoToday());
+      const types = activeNutriTypes();
+      if (!types.some(t => t.id === nutriTypeId)) nutriTypeId = types.length ? types[0].id : null;
+      if (!covered) html += nutriTypePickerHtml(types);
 
       const len = NUTRI_VIEW_DAYS[nutriView];
       const start = isoAddDays(mondayOfIso(isoToday()), nutriPage * len);
@@ -7988,17 +8143,52 @@
       html += `<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Modalidad</h4><div class="flex gap-2 mb-4">${modeBtn('PRESENCIAL', 'fa-location-dot')}${modeBtn('VIRTUAL', 'fa-video')}</div>`;
       html += '<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Motivo de la consulta</h4><div class="flex flex-wrap gap-2 mb-4">';
       html += NUTRI_REASONS.map(r => `<button onclick="pickNutriReason('${r}')" class="rounded-full border px-3.5 py-2 text-xs font-bold ${r === nutriReason ? 'border-brand-yellow bg-brand-yellow/15 text-brand-yellow' : 'border-brand-border text-zinc-300'}">${r}</button>`).join('') + '</div>';
-      html += `<button onclick="submitNutri()" ${nutriTime ? '' : 'disabled'} class="btn-glossy w-full rounded-xl py-3.5 text-sm font-bold ${nutriTime ? '' : 'opacity-40'}"><i class="fa-solid fa-calendar-check mr-1.5"></i>${nutriTime ? 'Confirmar ' + nutriTime + ' · ' + nutriModeLabel(nutriMode) : 'Elegí un horario'}</button>`;
+      const pickedType = types.find(t => t.id === nutriTypeId);
+      const canGo = !!nutriTime && (covered || !!pickedType);
+      const goLabel = !nutriTime ? 'Elegí un horario' : covered ? 'Confirmar ' + nutriTime + ' · ' + nutriModeLabel(nutriMode) + ' (usa 1 consulta)' : pickedType ? 'Continuar al pago · ' + formatPrice(pickedType.price) : 'No hay consultas disponibles';
+      html += `<button onclick="submitNutri()" ${canGo ? '' : 'disabled'} class="btn-glossy w-full rounded-xl py-3.5 text-sm font-bold ${canGo ? '' : 'opacity-40'}"><i class="fa-solid ${covered || !nutriTime ? 'fa-calendar-check' : 'fa-credit-card'} mr-1.5"></i>${escHtml(goLabel)}</button>`;
       body.innerHTML = html;
+    }
+
+    function nutriCoverageHtml(user) {
+      const cov = nutriCoverage(user.username, isoToday());
+      if (!cov) return '';
+      return `<div class="rounded-xl border border-sky-500/40 bg-sky-950/20 px-3 py-2.5 mb-3 text-[12px] text-sky-200"><i class="fa-solid fa-circle-check mr-1.5"></i><strong>${escHtml(cov.nutri_type_name)}</strong>: te quedan ${nutriSessionsLabel(cov.nutri_sessions_left)} de ${cov.nutri_sessions}, válidas hasta el ${formatDateAR(cov.period_end)}. Los próximos turnos no se pagan.</div>`;
+    }
+
+    function nutriPayBadgeHtml(t) {
+      const info = nutriPayInfo(t);
+      return info ? `<div class="inline-block mt-2 px-3 py-1 rounded-full border text-[11px] font-bold ${info.cls}">${escHtml(info.label)}</div>` : '';
+    }
+
+    function nutriTypePickerHtml(types) {
+      if (!types.length) return '<div class="rounded-xl border border-dashed border-brand-border p-4 text-xs text-zinc-300 text-center mb-3">La nutricionista todavía no cargó consultas disponibles.</div>';
+      return '<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">1 · Tipo de consulta</h4><div class="space-y-2 mb-4">' + types.map(t => {
+        const sel = t.id === nutriTypeId;
+        return `<button type="button" onclick="pickNutriType('${t.id}')" aria-pressed="${sel}" class="w-full text-left rounded-xl border p-3 ${sel ? 'border-brand-yellow bg-brand-yellow/10' : 'border-brand-border bg-zinc-900'}">
+          <div class="flex items-center justify-between gap-2"><span class="text-sm font-bold ${sel ? 'text-brand-yellow' : 'text-white'}">${escHtml(t.name)}</span><span class="text-sm font-extrabold text-white whitespace-nowrap">${formatPrice(t.price)}</span></div>
+          <div class="text-[11px] text-zinc-400 mt-1">${escHtml(t.desc)}</div>
+          <div class="text-[10px] font-bold text-zinc-300 mt-1">${nutriSessionsLabel(t.sessions)}${t.sessions > 1 ? ' · vigencia ' + t.validity_days + ' días' : ''}</div></button>`;
+      }).join('') + '</div><h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">2 · Día y horario</h4>';
     }
 
     function submitNutri() {
       const user = getCurrentStudent();
       if (!user || !nutriDay || !nutriTime) return;
-      const res = requestNutriTurn(user.username, nutriDay, nutriTime, nutriReason, nowDate(), nutriMode);
-      if (!res.ok) { showToast(escHtml(res.error), 3500); renderNutri(); return; }
-      showToast('✅ ¡Turno reservado!', 2500);
-      renderNutri();
+      const now = nowDate();
+      if (nutriCoverage(user.username, nutriDay)) {
+        const res = bookNutriCovered(user.username, nutriDay, nutriTime, nutriReason, nutriMode, now);
+        if (!res.ok) { showToast(escHtml(res.error), 3500); renderNutri(); return; }
+        showToast('✅ ¡Turno reservado! Usaste 1 de tus consultas.', 2800);
+        renderNutri();
+        return;
+      }
+      // Sin consultas pagas: se valida el horario y se pasa al pago (el turno se reserva al enviar el pago)
+      const type = activeNutriTypes().find(t => t.id === nutriTypeId);
+      const err = !type ? 'Elegí un tipo de consulta.' : nutriMyUpcoming(user.username, now).length ? 'Ya tenés un turno con la nutricionista. Cancelalo si querés pedir otro.' : nutriSlotError(nutriDay, nutriTime, now);
+      if (err) { showToast(escHtml(err), 3500); renderNutri(); return; }
+      nutriDraft = { date: nutriDay, time: nutriTime, mode: nutriMode, reason: nutriReason };
+      openEnroll('NUTRI', type.id, 'nutri');
     }
 
     function handleCancelNutri(id) {
@@ -8090,7 +8280,7 @@
         const virtual = t.mode === 'VIRTUAL';
         return `<div class="flex flex-wrap items-center justify-between gap-2 border border-brand-border/50 rounded-xl p-2.5">
         <div class="min-w-0"><div class="text-xs font-bold text-white">${formatDayLong(t.date)} · ${t.time} · ${escHtml(t.name)}</div>
-        <div class="text-[11px] text-zinc-400 mt-0.5"><span class="px-1.5 py-0.5 rounded border ${virtual ? 'border-sky-500/50 text-sky-300' : 'border-emerald-500/50 text-emerald-300'} font-bold">${nutriModeLabel(t.mode)}</span> ${t.kind === 'CONTROL' ? '<span class="px-1.5 py-0.5 rounded border border-brand-yellow/50 text-brand-yellow font-bold">Control</span> ' : ''}${escHtml(t.reason)}${t.phone ? ' · Tel: ' + escHtml(t.phone) : ''}</div></div>
+        <div class="text-[11px] text-zinc-400 mt-0.5"><span class="px-1.5 py-0.5 rounded border ${virtual ? 'border-sky-500/50 text-sky-300' : 'border-emerald-500/50 text-emerald-300'} font-bold">${nutriModeLabel(t.mode)}</span> ${t.kind === 'CONTROL' ? '<span class="px-1.5 py-0.5 rounded border border-brand-yellow/50 text-brand-yellow font-bold">Control</span> ' : ''}${nutriPayInfo(t) ? `<span class="px-1.5 py-0.5 rounded border ${nutriPayInfo(t).cls} font-bold">${escHtml(nutriPayInfo(t).label)}</span> ` : ''}${t.type_name ? escHtml(t.type_name) + ' · ' : ''}${escHtml(t.reason)}${t.phone ? ' · Tel: ' + escHtml(t.phone) : ''}</div></div>
         <div class="flex items-center gap-3 shrink-0"><button onclick="openNutriFicha('${escHtml(t.username)}', '${t.id}')" class="text-brand-yellow font-bold text-[11px] uppercase"><i class="fa-solid fa-clipboard-list mr-1"></i>Ficha</button>
         ${nutriAgendaFilter === 'upcoming' ? `<button onclick="handleAdminCancelNutri('${t.id}')" class="text-red-300 hover:text-red-200 text-[11px] font-bold uppercase">Cancelar</button>` : ''}</div></div>`;
       }).join('') : `<p class="text-[11px] text-zinc-500">${nutriAgendaFilter === 'past' ? 'Todavía no hay turnos anteriores.' : 'No hay turnos próximos con la nutricionista.'}</p>`;
@@ -8100,6 +8290,58 @@
       if (!appConfirm('¿Cancelar este turno?', () => handleAdminCancelNutri(id))) return;
       cancelNutriTurn(id, null);
       renderNutriAdminList();
+    }
+
+    // Consultas y precios: la nutricionista arma los tipos de consulta que se ofrecen.
+    let nutriTypeEditId = null;
+    function fillNutriTypes() { resetNutriTypeForm(); renderNutriTypesAdmin(); }
+    function resetNutriTypeForm() {
+      nutriTypeEditId = null;
+      ['nt-name', 'nt-desc', 'nt-price'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('nt-sessions').value = '1';
+      document.getElementById('nt-validity').value = '30';
+      document.getElementById('nt-form-title').innerHTML = '<i class="fa-solid fa-tags text-brand-yellow"></i> Nueva consulta';
+      const m = document.getElementById('nt-msg'); if (m) m.innerText = '';
+    }
+    function renderNutriTypesAdmin() {
+      const el = document.getElementById('nt-list');
+      const list = loadNutriTypes();
+      el.innerHTML = list.length ? list.map(t => `<div class="flex flex-wrap items-center justify-between gap-2 border border-brand-border/50 rounded-xl p-2.5 ${t.active ? '' : 'opacity-60'}">
+        <div class="min-w-0"><div class="text-xs font-bold text-white">${escHtml(t.name)} · ${formatPrice(t.price)}${t.active ? '' : ' <span class="text-zinc-400 font-normal">(desactivada)</span>'}</div>
+        <div class="text-[11px] text-zinc-400 mt-0.5">${nutriSessionsLabel(t.sessions)} · vigencia ${t.validity_days} días${t.desc ? ' · ' + escHtml(t.desc) : ''}</div></div>
+        <div class="flex items-center gap-3 shrink-0"><button onclick="editNutriType('${t.id}')" class="text-brand-yellow font-bold text-[11px] uppercase">Modificar</button>
+        <button onclick="toggleNutriTypeActive('${t.id}')" class="${t.active ? 'text-red-300' : 'text-emerald-300'} font-bold text-[11px] uppercase">${t.active ? 'Desactivar' : 'Activar'}</button></div></div>`).join('')
+        : '<p class="text-[11px] text-zinc-500">Todavía no hay consultas. Cargá la primera arriba.</p>';
+    }
+    function editNutriType(id) {
+      const t = loadNutriTypes().find(x => x.id === id);
+      if (!t) return;
+      nutriTypeEditId = id;
+      document.getElementById('nt-name').value = t.name;
+      document.getElementById('nt-desc').value = t.desc || '';
+      document.getElementById('nt-price').value = t.price;
+      document.getElementById('nt-sessions').value = t.sessions;
+      document.getElementById('nt-validity').value = t.validity_days;
+      document.getElementById('nt-form-title').innerHTML = '<i class="fa-solid fa-pen text-brand-yellow"></i> Modificar consulta';
+      document.getElementById('nt-name').focus();
+    }
+    function toggleNutriTypeActive(id) {
+      const t = loadNutriTypes().find(x => x.id === id);
+      if (!t) return;
+      setNutriTypeActive(id, !t.active);
+      renderNutriTypesAdmin();
+    }
+    function handleSaveNutriType(e) {
+      if (e) e.preventDefault();
+      const $ = id => document.getElementById(id);
+      const msg = $('nt-msg');
+      const res = saveNutriType({ name: $('nt-name').value, desc: $('nt-desc').value, price: $('nt-price').value, sessions: $('nt-sessions').value, validity_days: $('nt-validity').value }, nutriTypeEditId);
+      if (!res.ok) { msg.className = 'col-span-2 md:col-span-4 text-[11px] text-red-300'; msg.innerText = res.error; return; }
+      renderNutriTypesAdmin();
+      const name = res.type.name;
+      resetNutriTypeForm();
+      msg.className = 'col-span-2 md:col-span-4 text-[11px] text-emerald-300';
+      msg.innerText = '✓ Consulta guardada: ' + name + '.';
     }
 
     // Disponibilidad: días y horario de atención, días sin atención y vista del calendario (ocupados / total).
@@ -8598,7 +8840,7 @@
     // ----------------------------------------------------
     // PAGOS, INSCRIPCIONES Y PACKS
     // El alumno envía una solicitud (cambioz_payment_requests) y el Staff la confirma o rechaza.
-    //   type:   'ENROLL' (alta de plan) | 'RENEW' (renovar el plan vigente) | 'PACK' (pack de clases)
+    //   type:   'ENROLL' (alta de plan) | 'RENEW' (renovar el plan vigente) | 'PACK' (pack de clases) | 'SINGLE' (crédito) | 'NUTRI' (consulta con la nutricionista)
     //           ('CREDIT' es el nombre anterior de PACK y se sigue leyendo en solicitudes viejas)
     //   method: 'CASH' | 'TRANSFER' (con comprobante de imagen guardado en base64)
     //   status: 'PENDING' -> 'CONFIRMED' | 'REJECTED'
@@ -8639,6 +8881,7 @@
     function isPackType(t) { return t === 'PACK' || t === 'CREDIT'; }
 
     function paymentTypeLabel(r) {
+      if (r.type === 'NUTRI') return 'Nutri · ' + (r.nutri_type_name || 'consulta');
       if (r.type === 'SINGLE') return 'Crédito · ' + (r.activity_name || 'actividad') + (r.credits > 1 ? ' × ' + r.credits : '');
       if (isPackType(r.type)) return r.pack_name ? 'Pack · ' + r.pack_name : 'Pack x' + r.credits + ' clases';
       return r.type === 'RENEW' ? 'Cuota (renovación)' : 'Inscripción';
@@ -8663,9 +8906,10 @@
       const student = JSON.parse(localStorage.getItem('cambioz_students_db') || '[]').find(s => s.username === username);
       if (!student) return { ok: false, error: 'Alumno no encontrado.' };
       const type = input.type;
-      if (['ENROLL', 'RENEW', 'PACK', 'SINGLE'].indexOf(type) === -1) return { ok: false, error: 'Tipo de solicitud inválido.' };
+      if (['ENROLL', 'RENEW', 'PACK', 'SINGLE', 'NUTRI'].indexOf(type) === -1) return { ok: false, error: 'Tipo de solicitud inválido.' };
       const method = input.method;
       if (method !== 'CASH' && method !== 'TRANSFER') return { ok: false, error: 'Elegí un método de pago.' };
+      if (type === 'NUTRI') return createNutriPaymentRequest(input, student, method);
 
       const plans = loadPlans();
       const active = getActiveUserPlan(username);
@@ -8784,6 +9028,13 @@
         } else {
           startMembership(); // el plan venció mientras esperaba: arranca hoy
         }
+      } else if (req.type === 'NUTRI') {
+        const turns = loadNutriTurns();
+        const t = turns.find(x => x.id === req.turn_id);
+        const alive = !!t && t.status === 'RESERVED';
+        req.nutri_sessions_left = Math.max(0, (req.nutri_sessions || 1) - (alive ? 1 : 0));
+        req.period_end = isoAddDays(today, req.nutri_validity_days || 30);
+        if (alive) { t.pay_status = 'PAID'; saveNutriTurns(turns); }
       } else if (req.type === 'SINGLE') {
         if (!mine) return { ok: false, error: 'El alumno ya no tiene un plan activo para sumar el crédito. Rechazá la solicitud.' };
         mine.activity_credits = (mine.activity_credits || []).concat([{ activity_id: req.activity_id, activity_name: req.activity_name, classes: req.credits, purchased_at: today }]);
@@ -8815,6 +9066,7 @@
       req.resolved_at = new Date().toISOString();
       req.note = String(note || '').trim().slice(0, 120);
       savePayments(payments);
+      if (req.type === 'NUTRI' && req.turn_id) cancelNutriTurn(req.turn_id, null); // el horario vuelve a quedar libre
       return { ok: true, request: req };
     }
 
@@ -8857,6 +9109,14 @@
     // Abre el formulario. type: 'ENROLL' | 'RENEW' | 'PACK'. itemId: plan (ENROLL) o pack (PACK) elegido.
     // back: pantalla a la que vuelve ('home'|'precios'|'packs'|'pagos').
     function openEnroll(type, itemId, back, quantity) {
+      if (type === 'NUTRI') {
+        if (!getCurrentStudent() || !nutriDraft) return;
+        enrollCtx = { type: 'NUTRI', nutriTypeId: itemId, back: 'nutri' };
+        enrollReceipt = null;
+        renderEnrollForm();
+        goStudentScreen('enroll');
+        return;
+      }
       const planId = type === 'ENROLL' ? itemId : null;
       const packId = type === 'PACK' ? itemId : null;
       const user = getCurrentStudent();
@@ -8901,20 +9161,23 @@
       const active = user ? getActiveUserPlan(user.username) : null;
       const activePlan = active ? loadPlans().find(p => p.id === active.plan_id) : null;
 
-      $('enroll-title').innerText = t === 'SINGLE' ? 'Comprar crédito' : t === 'ENROLL' ? 'Inscripción' : (t === 'RENEW' ? 'Renovar plan' : 'Comprar pack');
-      $('enroll-sub').innerText = t === 'SINGLE' ? 'Una clase para la actividad elegida. Ahora elegí cómo vas a pagar.' : t === 'ENROLL' ? 'Elegí tu plan y cómo vas a pagar.'
+      $('enroll-title').innerText = t === 'NUTRI' ? 'Pagar consulta' : t === 'SINGLE' ? 'Comprar crédito' : t === 'ENROLL' ? 'Inscripción' : (t === 'RENEW' ? 'Renovar plan' : 'Comprar pack');
+      $('enroll-sub').innerText = t === 'NUTRI' ? 'Tu turno queda reservado. Elegí cómo vas a pagar.' : t === 'SINGLE' ? 'Una clase para la actividad elegida. Ahora elegí cómo vas a pagar.' : t === 'ENROLL' ? 'Elegí tu plan y cómo vas a pagar.'
         : (t === 'RENEW' ? 'Renová tu plan vigente informando tu pago.' : 'Elegiste tu pack. Ahora elegí cómo vas a pagar.');
 
       // Plan (ENROLL: lista) o ítem fijo (RENEW: plan vigente; PACK: pack elegido)
       const sel = $('enroll-plan');
       const fixed = $('enroll-plan-fixed');
-      $('enroll-plan-label').innerText = t === 'PACK' ? 'Pack elegido' : t === 'SINGLE' ? 'Crédito elegido' : 'Plan';
+      $('enroll-plan-label').innerText = t === 'NUTRI' ? 'Consulta elegida' : t === 'PACK' ? 'Pack elegido' : t === 'SINGLE' ? 'Crédito elegido' : 'Plan';
       sel.classList.toggle('hidden', t !== 'ENROLL');
       fixed.classList.toggle('hidden', t === 'ENROLL');
       if (t === 'ENROLL') {
         const plans = loadPlans().filter(p => p.active);
         sel.innerHTML = plans.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.name)} — ${formatPrice(p.price)}</option>`).join('');
         if (enrollCtx.planId && plans.some(p => p.id === enrollCtx.planId)) sel.value = enrollCtx.planId;
+      } else if (t === 'NUTRI') {
+        const nt = loadNutriTypes().find(x => x.id === enrollCtx.nutriTypeId);
+        fixed.innerText = nt ? `${nt.name} — ${formatPrice(nt.price)}` : 'Consulta';
       } else if (t === 'SINGLE') {
         const offer = loadCreditOffers().find(o => o.id === enrollCtx.creditId);
         fixed.innerText = offer ? `${creditOfferName(offer)} × ${enrollCtx.quantity} — ${formatPrice(offer.price * enrollCtx.quantity)}` : 'Crédito';
@@ -8954,6 +9217,7 @@
     function computeEnrollAmount() {
       const t = enrollCtx.type;
       const user = getCurrentStudent();
+      if (t === 'NUTRI') { const nt = loadNutriTypes().find(x => x.id === enrollCtx.nutriTypeId); return nt ? nt.price : 0; }
       if (t === 'PACK') {
         const pk = loadPacks().find(p => p.id === enrollCtx.packId);
         return pk ? pk.price : 0;
@@ -8973,7 +9237,11 @@
       const t = enrollCtx.type;
       $('enroll-total').innerText = formatPrice(computeEnrollAmount());
       let info = '';
-      if (t === 'SINGLE') {
+      if (t === 'NUTRI') {
+        const nt = loadNutriTypes().find(x => x.id === enrollCtx.nutriTypeId);
+        const d = nutriDraft;
+        info = nt && d ? `Turno: ${formatDayLong(d.date)} a las ${d.time} (${nutriModeLabel(d.mode)}). ${nt.sessions > 1 ? `Incluye ${nutriSessionsLabel(nt.sessions)} válidas ${nt.validity_days} días: las siguientes no se vuelven a pagar.` : ''}` : '';
+      } else if (t === 'SINGLE') {
         info = `Suma ${enrollCtx.quantity} clase${enrollCtx.quantity === 1 ? '' : 's'} para esa actividad, válida${enrollCtx.quantity === 1 ? '' : 's'} hasta el vencimiento de tu plan. Podés reservar cuando el Staff confirme el pago.`;
       } else if (t === 'PACK') {
         const pk = loadPacks().find(p => p.id === enrollCtx.packId);
@@ -9084,12 +9352,18 @@
         pack_id: enrollCtx.type === 'PACK' ? enrollCtx.packId : null,
         credit_id: enrollCtx.type === 'SINGLE' ? enrollCtx.creditId : null,
         quantity: enrollCtx.type === 'SINGLE' ? enrollCtx.quantity : 1,
+        nutri_type_id: enrollCtx.type === 'NUTRI' ? enrollCtx.nutriTypeId : null,
+        date: enrollCtx.type === 'NUTRI' && nutriDraft ? nutriDraft.date : null,
+        time: enrollCtx.type === 'NUTRI' && nutriDraft ? nutriDraft.time : null,
+        mode: enrollCtx.type === 'NUTRI' && nutriDraft ? nutriDraft.mode : null,
+        reason: enrollCtx.type === 'NUTRI' && nutriDraft ? nutriDraft.reason : null,
         method,
         receipt: enrollReceipt ? enrollReceipt.data : null,
         receipt_name: enrollReceipt ? enrollReceipt.name : ''
       });
       if (!res.ok) { showEnrollError(res.error); return; }
       enrollReceipt = null;
+      if (enrollCtx.type === 'NUTRI') { nutriDay = null; nutriTime = null; nutriOpen = false; nutriDraft = null; }
       if (enrollCtx.type === 'SINGLE') creditQty[enrollCtx.creditId] = 1;
       updateResetBadges();
       goStudentScreen('pagos');
@@ -9151,7 +9425,7 @@
         const pl = plans.find(p => p.id === r.plan_id);
         const label = isPackType(r.type) ? escHtml(paymentTypeLabel(r)) : `${escHtml(paymentTypeLabel(r))}${pl ? ' · ' + escHtml(pl.name) : ''}`;
         const date = new Date(r.created_at).toLocaleDateString('es-AR');
-        const extra = r.status === 'CONFIRMED' && r.period_end ? (isPackType(r.type) || r.type === 'SINGLE' ? ` · válido hasta ${formatDateAR(r.period_end)}` : ` · cubre hasta ${formatDateAR(r.period_end)}`)
+        const extra = r.status === 'CONFIRMED' && r.period_end ? (isPackType(r.type) || r.type === 'SINGLE' || r.type === 'NUTRI' ? ` · válido hasta ${formatDateAR(r.period_end)}` : ` · cubre hasta ${formatDateAR(r.period_end)}`)
           : (r.status === 'REJECTED' && r.note ? ` · ${escHtml(r.note)}` : '');
         return `<div class="rounded-xl border border-brand-border bg-brand-surface p-3 flex items-start justify-between gap-2">
           <div class="min-w-0">
@@ -9648,7 +9922,7 @@
       { id: 'alumnos', label: 'Alumnos y estado del plan', icon: 'fa-users-gear', menu: 'Altas, bajas y estado del plan de cada alumno', tabs: [['students', 'Alumnos']] },
       { id: 'clases', label: 'Clases y asistencia', icon: 'fa-calendar-days', menu: 'Horarios, cupos, reservas, asistencia y QR', tabs: [['reservations', 'Horarios y reglas'], ['attendance', 'Asistencia del día']] },
       { id: 'pagos', label: 'Planes y pagos', icon: 'fa-money-bill-transfer', menu: 'Cliente nuevo, planes, créditos y cobros', tabs: [['newclient', 'Cliente nuevo'], ['plans', 'Planes y packs'], ['credits', 'Créditos'], ['payments', 'Pagos']] },
-      { id: 'nutri', label: 'Turnos de nutri', icon: 'fa-apple-whole', menu: 'Agenda, disponibilidad, fichas y plan nutricional', tabs: [['nutri', 'Agenda'], ['nutriavail', 'Disponibilidad'], ['nutrificha', 'Fichas'], ['nutriplan', 'Plan nutricional']] },
+      { id: 'nutri', label: 'Turnos de nutri', icon: 'fa-apple-whole', menu: 'Agenda, disponibilidad, consultas y precios, fichas y plan nutricional', tabs: [['nutri', 'Agenda'], ['nutriavail', 'Disponibilidad'], ['nutritypes', 'Consultas y precios'], ['nutrificha', 'Fichas'], ['nutriplan', 'Plan nutricional']] },
       { id: 'seguimiento', label: 'Seguimiento de alumnos', icon: 'fa-chart-line', menu: 'Quién viene, quién dejó de venir y a quién llamar', tabs: [['tracking', 'Alumnos']] },
       { id: 'tablero', label: 'Tablero de control', icon: 'fa-chart-pie', menu: 'El día, el mes y los cobros', tabs: [['dashboard', 'Día, mes y cobros']] }
     ];
@@ -9925,7 +10199,7 @@
       monthPaid.forEach(r => {
         const t = paymentTypeLabel(r);
         byType[t] = (byType[t] || 0) + (Number(r.amount) || 0);
-        if (!isPackType(r.type) && r.type !== 'SINGLE') {
+        if (!isPackType(r.type) && r.type !== 'SINGLE' && r.type !== 'NUTRI') {
           const pl = plans.find(p => p.id === r.plan_id);
           const n = pl ? pl.name : 'Plan';
           byPlan[n] = (byPlan[n] || 0) + (Number(r.amount) || 0);

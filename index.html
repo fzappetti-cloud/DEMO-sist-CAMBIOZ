@@ -922,7 +922,7 @@
               <button onclick="openPacks('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-ticket text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Comprar pack</span></button>
               <button onclick="openCredits('home')" class="btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-coins text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Comprar crédito</span></button>
               <button onclick="goStudentScreen('pagos')" class="col-span-2 btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-wallet text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Mis pagos</span></button>
-              <button onclick="openNutri()" class="col-span-2 btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-apple-whole text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Turno Nutri</span></button>
+              <button id="home-nutri-btn" onclick="openNutri()" class="relative col-span-2 btn-glossy rounded-2xl px-1.5 py-1 home-btn flex items-center justify-center min-h-0"><i class="fa-solid fa-apple-whole text-lg leading-none"></i><span class="text-[12px] font-bold leading-tight">Turno Nutri</span><span id="home-nutri-dot" class="hidden absolute top-1.5 right-2.5 h-3 w-3 rounded-full bg-red-500 border-2 border-black"></span></button>
             </div>
           </div>
 
@@ -1436,13 +1436,34 @@
         </div>
       </div>
 
-      <!-- Módulo: Turnos de nutri -->
+      <!-- Módulo: Turnos de nutri · Agenda -->
       <div id="tab-content-nutri" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
         <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
-          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-apple-whole text-brand-yellow"></i> Turno Nutri</h4>
-          <p class="text-[10px] text-zinc-500">Días y horarios en que atiende la nutricionista. El alumno elige un horario libre desde "Turno Nutri".</p>
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-calendar-check text-brand-yellow"></i> Turnos agendados</h4>
+          <p class="text-[10px] text-zinc-500">Cada turno muestra si es presencial o virtual. "Ficha" abre la ficha del alumno para completarla en la entrevista.</p>
+          <div id="nutri-agenda-filters" class="flex flex-wrap gap-2"></div>
+          <div id="nutri-admin-list" class="space-y-2"></div>
+        </div>
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-bell text-brand-yellow"></i> Agendar control de seguimiento</h4>
+          <p class="text-[10px] text-zinc-500">El turno queda reservado y el alumno recibe una alerta en su celular.</p>
+          <form id="form-nutri-control" onsubmit="handleNutriControl(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div><label for="nutri-control-student" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Alumno</label><select id="nutri-control-student" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+            <div><label for="nutri-control-date" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Día</label><select id="nutri-control-date" onchange="fillNutriControlTimes()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+            <div><label for="nutri-control-time" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Hora</label><select id="nutri-control-time" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+            <div><label for="nutri-control-mode" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Modalidad</label><select id="nutri-control-mode" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow"><option value="PRESENCIAL">Presencial</option><option value="VIRTUAL">Virtual</option></select></div>
+            <div class="sm:col-span-2 flex flex-wrap items-center gap-3"><button type="submit" class="bg-brand-yellow hover:bg-brand-gold text-zinc-950 font-bold px-5 py-2.5 rounded-xl text-xs">Agendar control</button><span id="nutri-control-msg" class="text-[11px]" role="status"></span></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Módulo: Turnos de nutri · Disponibilidad -->
+      <div id="tab-content-nutriavail" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-apple-whole text-brand-yellow"></i> Días y horario de atención</h4>
+          <p class="text-[10px] text-zinc-500">Los días y horas en que atiende la nutricionista. El alumno elige un horario libre desde "Turno Nutri".</p>
           <form id="form-nutri" onsubmit="handleSaveNutriConfig(event)" class="space-y-2.5">
-            <input type="text" id="nutri-name" maxlength="40" placeholder="Nombre de la nutricionista" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" />
+            <input type="text" id="nutri-name" maxlength="40" placeholder="Nombre de la nutricionista" aria-label="Nombre de la nutricionista" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" />
             <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-zinc-300">
               <label class="flex items-center gap-1"><input type="checkbox" id="nutri-day-1" class="accent-brand-yellow" /> Lun</label>
               <label class="flex items-center gap-1"><input type="checkbox" id="nutri-day-2" class="accent-brand-yellow" /> Mar</label>
@@ -1453,17 +1474,100 @@
               <label class="flex items-center gap-1"><input type="checkbox" id="nutri-day-0" class="accent-brand-yellow" /> Dom</label>
             </div>
             <div class="grid grid-cols-3 gap-2.5">
-              <div><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Desde</label><input type="time" id="nutri-from" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
-              <div><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Hasta</label><input type="time" id="nutri-to" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
-              <div><label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Turno (min)</label><input type="number" id="nutri-step" min="15" max="120" step="5" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+              <div><label for="nutri-from" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Desde</label><input type="time" id="nutri-from" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+              <div><label for="nutri-to" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Hasta</label><input type="time" id="nutri-to" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+              <div><label for="nutri-step" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Turno (min)</label><input type="number" id="nutri-step" min="15" max="120" step="5" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-2 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
             </div>
             <div class="flex items-center gap-3">
               <button type="submit" class="bg-brand-yellow hover:bg-brand-gold text-zinc-950 font-bold px-4 py-2 rounded-xl text-xs">Guardar horario</button>
-              <span id="nutri-msg" class="text-[10px]"></span>
+              <span id="nutri-msg" class="text-[11px]" role="status"></span>
             </div>
           </form>
-          <h5 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 pt-1">Próximos turnos</h5>
-          <div id="nutri-admin-list" class="space-y-2"></div>
+        </div>
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-ban text-brand-yellow"></i> Días sin atención</h4>
+          <p class="text-[10px] text-zinc-500">Bloqueá una fecha puntual (vacaciones, congreso...) y deja de ofrecerse a los alumnos.</p>
+          <form id="form-nutri-block" onsubmit="handleBlockNutriDay(event)" class="flex flex-wrap items-end gap-2.5">
+            <div><label for="nutri-block-date" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Fecha</label><input type="date" id="nutri-block-date" class="bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+            <button type="submit" class="bg-brand-card hover:bg-zinc-800 border border-brand-border text-brand-yellow font-bold px-4 py-2 rounded-xl text-xs">Bloquear día</button>
+            <span id="nutri-block-msg" class="basis-full text-[11px]" role="status"></span>
+          </form>
+          <div id="nutri-blocked-list" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-calendar-days text-brand-yellow"></i> Calendario de las próximas 4 semanas</h4>
+          <p class="text-[10px] text-zinc-500">Cada día muestra los turnos ocupados sobre el total. Verde: hay lugar. Rojo: completo. Gris: sin atención.</p>
+          <div id="nutri-overview"></div>
+        </div>
+      </div>
+
+      <!-- Módulo: Turnos de nutri · Fichas -->
+      <div id="tab-content-nutrificha" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-clipboard-list text-brand-yellow"></i> Ficha del alumno</h4>
+          <p class="text-[10px] text-zinc-500">Se completa durante la entrevista. Cada ficha queda con su fecha, para ver la evolución.</p>
+          <div><label for="nf-student" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Alumno</label><select id="nf-student" onchange="nutriFichaChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+          <form id="form-nutri-ficha" onsubmit="handleSaveNutriFicha(event)" class="space-y-3">
+            <h5 id="nf-title" class="text-sm font-bold text-white">Nueva ficha</h5>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div><label for="nf-date" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Fecha</label><input type="date" id="nf-date" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+              <div><label for="nf-weight_kg" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Peso (kg)</label><input type="number" id="nf-weight_kg" step="0.1" oninput="nutriFichaImcUpdate()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+              <div><label for="nf-height_cm" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Altura (cm)</label><input type="number" id="nf-height_cm" step="1" oninput="nutriFichaImcUpdate()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+              <div><span class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">IMC</span><div id="nf-imc" class="px-3 py-2.5 text-sm font-bold text-brand-yellow">—</div></div>
+              <div><label for="nf-waist_cm" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Cintura (cm)</label><input type="number" id="nf-waist_cm" step="0.5" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+              <div><label for="nf-water_l" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Agua (litros/día)</label><input type="number" id="nf-water_l" step="0.5" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+              <div><label for="nf-sleep_h" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Sueño (horas)</label><input type="number" id="nf-sleep_h" step="0.5" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+              <div><label for="nf-goal" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Objetivo</label><select id="nf-goal" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div><label for="nf-conditions" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Patologías / condiciones</label><textarea id="nf-conditions" rows="2" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></textarea></div>
+              <div><label for="nf-medications" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Medicación</label><textarea id="nf-medications" rows="2" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></textarea></div>
+              <div><label for="nf-allergies" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Alergias / intolerancias</label><textarea id="nf-allergies" rows="2" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></textarea></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div><label for="nf-recall24" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Alimentación habitual (recordatorio de 24 hs)</label><textarea id="nf-recall24" rows="3" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></textarea></div>
+              <div><label for="nf-activity" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Actividad física y hábitos</label><textarea id="nf-activity" rows="3" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></textarea></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div class="md:col-span-2"><label for="nf-notes" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Observaciones e indicaciones</label><textarea id="nf-notes" rows="2" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></textarea></div>
+              <div><label for="nf-next_control" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Próximo control</label><input type="date" id="nf-next_control" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" class="bg-brand-yellow hover:bg-brand-gold text-zinc-950 font-bold px-5 py-2.5 rounded-xl text-xs">Guardar ficha</button>
+              <button type="button" onclick="newNutriFicha()" class="bg-brand-card hover:bg-zinc-800 border border-brand-border text-zinc-200 font-bold px-4 py-2.5 rounded-xl text-xs">Nueva ficha</button>
+              <span id="nf-msg" class="text-[11px]" role="status"></span>
+            </div>
+          </form>
+        </div>
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-brand-yellow"></i> Fichas anteriores</h4>
+          <div id="nf-history" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Módulo: Turnos de nutri · Plan nutricional -->
+      <div id="tab-content-nutriplan" class="space-y-4 hidden max-h-[500px] overflow-y-auto pr-1">
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-3">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-file-lines text-brand-yellow"></i> Plan nutricional</h4>
+          <p class="text-[10px] text-zinc-500">Escribí el plan o adjuntá un PDF o una imagen (hasta 1 MB). El alumno lo ve y lo descarga desde Turno Nutri.</p>
+          <div><label for="np-student" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Alumno</label><select id="np-student" onchange="nutriPlanStudentChanged()" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow"></select></div>
+          <form id="form-nutri-plan" onsubmit="handleSaveNutriPlan(event)" class="space-y-3">
+            <div><label for="np-title" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Título</label><input type="text" id="np-title" maxlength="80" placeholder="Ej: Plan de alimentación semanal" class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-brand-yellow" /></div>
+            <div><label for="np-text" class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Plan escrito</label><textarea id="np-text" rows="6" placeholder="Desayuno, almuerzo, merienda, cena, recomendaciones..." class="w-full bg-brand-canvas border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-yellow"></textarea></div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="cursor-pointer bg-brand-card hover:bg-zinc-800 border border-brand-border text-brand-yellow font-bold px-4 py-2.5 rounded-xl text-xs"><i class="fa-solid fa-paperclip mr-1.5"></i>Adjuntar archivo<input type="file" id="np-file" accept=".pdf,image/png,image/jpeg,image/webp" onchange="pickNutriPlanFile(this)" class="sr-only" /></label>
+              <span id="np-file-label" class="text-[11px] text-zinc-300">Sin archivo</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="submit" class="bg-brand-yellow hover:bg-brand-gold text-zinc-950 font-bold px-5 py-2.5 rounded-xl text-xs">Publicar plan</button>
+              <button type="button" onclick="fillNutriSamplePlan()" class="bg-brand-card hover:bg-zinc-800 border border-brand-yellow/50 text-brand-yellow font-bold px-4 py-2.5 rounded-xl text-xs"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Cargar plan de ejemplo</button>
+              <span id="np-msg" class="text-[11px]" role="status"></span>
+            </div>
+          </form>
+        </div>
+        <div class="bg-brand-canvas/60 border border-brand-border p-3.5 rounded-2xl space-y-2">
+          <h4 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5"><i class="fa-solid fa-folder-open text-brand-yellow"></i> Planes cargados del alumno</h4>
+          <div id="np-list" class="space-y-2"></div>
         </div>
       </div>
 
@@ -3418,7 +3522,7 @@
       const contentRes = document.getElementById('tab-content-reservations');
       if (tabRes) tabRes.className = "flex-grow py-2.5 text-center text-zinc-400 hover:text-white";
       if (contentRes) contentRes.classList.add('hidden');
-      ['nutri', 'tracking', 'dashboard', 'packs', 'credits', 'newclient'].forEach(k => { const c = document.getElementById('tab-content-' + k); if (c) c.classList.add('hidden'); });
+      ['nutri', 'nutriavail', 'nutrificha', 'nutriplan', 'tracking', 'dashboard', 'packs', 'credits', 'newclient'].forEach(k => { const c = document.getElementById('tab-content-' + k); if (c) c.classList.add('hidden'); });
 
       // Restablecer estilos de botones de pestañas
       if (tabSettings) tabSettings.className = "flex-grow py-2.5 text-center text-zinc-400 hover:text-white";
@@ -3480,6 +3584,15 @@
       } else if (tabName === 'nutri') {
         const c = document.getElementById('tab-content-nutri'); if (c) c.classList.remove('hidden');
         fillNutriAdmin();
+      } else if (tabName === 'nutriavail') {
+        const c = document.getElementById('tab-content-nutriavail'); if (c) c.classList.remove('hidden');
+        fillNutriAvailability();
+      } else if (tabName === 'nutrificha') {
+        const c = document.getElementById('tab-content-nutrificha'); if (c) c.classList.remove('hidden');
+        fillNutriFicha();
+      } else if (tabName === 'nutriplan') {
+        const c = document.getElementById('tab-content-nutriplan'); if (c) c.classList.remove('hidden');
+        fillNutriPlanTab();
       } else if (tabName === 'tracking') {
         const c = document.getElementById('tab-content-tracking'); if (c) c.classList.remove('hidden');
         renderTrackingAdmin();
@@ -6064,6 +6177,7 @@
             <button onclick="openEnroll('ENROLL', null, 'home')" class="btn-glossy shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-bold">Inscribirme</button>
           </div>`;
       }
+      try { renderStudentHomeDots(user); announceNutriAlerts(user); } catch (e) { /* demo */ }
     }
 
     // ¿Puede el alumno ver su rutina de musculación? Requiere plan ACTIVE vigente que la incluya.
@@ -7426,22 +7540,40 @@
     }
 
     // ----------------------------------------------------
-    // TURNO NUTRI (simple)
-    // Idea tomada del flujo público de reserva de "turnero-clinicas": elegir día, elegir un horario libre y confirmar.
-    // Sin plan ni cupos: cualquier alumno puede pedir un turno con la nutricionista. Un turno vigente por alumno.
-    //   cambioz_nutri_config -> { name, days[0=Dom..6=Sab], from, to, step }
-    //   cambioz_nutri_turns  -> [{ id, username, name, phone, date, time, reason, status: 'RESERVED'|'CANCELLED' }]
+    // TURNO NUTRI
+    // El alumno ve un calendario (semana, 15 días o mes) con los turnos libres y ocupados, elige presencial o virtual y
+    // reserva. La nutricionista define sus días de atención, ve los turnos agendados, completa la ficha del alumno en la
+    // entrevista, carga su plan nutricional (que el alumno ve y descarga) y puede pactar controles de seguimiento: el
+    // alumno recibe una alerta.
+    //   cambioz_nutri_config -> { name, days[0=Dom..6=Sab], from, to, step, blocked_dates: ['AAAA-MM-DD'] }
+    //   cambioz_nutri_turns  -> [{ id, username, name, phone, date, time, reason, mode, kind, created_by, status }]
+    //   cambioz_nutri_files  -> fichas del alumno (una por entrevista)
+    //   cambioz_nutri_plans  -> planes nutricionales cargados (texto y/o archivo PDF o imagen)
     // ----------------------------------------------------
-    const DEFAULT_NUTRI_CONFIG = { name: 'Lic. en Nutrición', days: [1, 2, 3, 4, 5], from: '09:00', to: '13:00', step: 30 };
+    const DEFAULT_NUTRI_CONFIG = { name: 'Lic. en Nutrición', days: [1, 2, 3, 4, 5], from: '09:00', to: '13:00', step: 30, blocked_dates: [] };
     const NUTRI_REASONS = ['Primera consulta', 'Control', 'Plan de alimentación'];
+    const NUTRI_CONTROL_REASON = 'Control de seguimiento';
+    const NUTRI_MODES = { PRESENCIAL: 'Presencial', VIRTUAL: 'Virtual' };
+    const NUTRI_GOALS = ['Bajar de peso', 'Ganar masa muscular', 'Mejorar hábitos y salud', 'Rendimiento deportivo', 'Otro'];
+    const NUTRI_VIEW_DAYS = { week: 7, fortnight: 14, month: 28 };
+    const NUTRI_FILE_REGEX = /^data:(application\/pdf|image\/(?:png|jpeg|webp|gif));base64,[A-Za-z0-9+/=]+$/;
+    const NUTRI_FILE_MAX = 1400000;
+
+    function nutriModeLabel(m) { return NUTRI_MODES[m] || NUTRI_MODES.PRESENCIAL; }
+    function nutriIsoOf(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+    function mondayOfIso(iso) { return isoAddDays(iso, -((dateFromIso(iso).getDay() + 6) % 7)); }
 
     function loadNutriConfig() {
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem('cambioz_nutri_config') || '{}') || {}; } catch (e) { saved = {}; }
-      return Object.assign({}, DEFAULT_NUTRI_CONFIG, saved);
+      const cfg = Object.assign({}, DEFAULT_NUTRI_CONFIG, saved);
+      if (!Array.isArray(cfg.blocked_dates)) cfg.blocked_dates = [];
+      return cfg;
     }
 
-    // Valida y guarda el horario de la nutricionista. Devuelve { ok, error, config }.
+    // Valida y guarda el horario de la nutricionista. Devuelve { ok, error, config }. Conserva los días sin atención.
     function saveNutriConfig(input) {
       const name = String(input.name || '').trim();
       if (name.length < 3) return { ok: false, error: 'Escribí el nombre de la nutricionista.' };
@@ -7452,9 +7584,23 @@
       if (to <= from) return { ok: false, error: 'La hora de cierre debe ser posterior a la de inicio.' };
       const step = Number(input.step);
       if (!Number.isInteger(step) || step < 15 || step > 120) return { ok: false, error: 'Cada turno dura entre 15 y 120 minutos.' };
-      const config = { name, days, from: minutesToTime(from), to: minutesToTime(to), step };
+      const config = { name, days, from: minutesToTime(from), to: minutesToTime(to), step, blocked_dates: loadNutriConfig().blocked_dates };
       localStorage.setItem('cambioz_nutri_config', JSON.stringify(config));
       return { ok: true, config };
+    }
+
+    // Marca o libera un día puntual sin atención (vacaciones, congreso...). Devuelve { ok, error, affected }:
+    // affected = turnos ya reservados ese día, que NO se cancelan solos.
+    function setNutriDayBlocked(dateIso, blocked) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateIso || ''))) return { ok: false, error: 'Elegí una fecha.' };
+      if (blocked && dateIso < isoToday()) return { ok: false, error: 'No se puede bloquear un día que ya pasó.' };
+      const cfg = loadNutriConfig();
+      const set = new Set(cfg.blocked_dates);
+      if (blocked) set.add(dateIso); else set.delete(dateIso);
+      cfg.blocked_dates = Array.from(set).sort();
+      localStorage.setItem('cambioz_nutri_config', JSON.stringify(cfg));
+      const affected = blocked ? loadNutriTurns().filter(t => t.status === 'RESERVED' && t.date === dateIso).length : 0;
+      return { ok: true, affected };
     }
 
     function loadNutriTurns() {
@@ -7465,7 +7611,7 @@
     // Horarios del día según la configuración (el último turno termina a la hora de cierre).
     function nutriAllTimes(dateIso) {
       const cfg = loadNutriConfig();
-      if (cfg.days.indexOf(dateFromIso(dateIso).getDay()) === -1) return [];
+      if (cfg.days.indexOf(dateFromIso(dateIso).getDay()) === -1 || cfg.blocked_dates.indexOf(dateIso) !== -1) return [];
       const out = [];
       for (let m = timeToMinutes(cfg.from); m + cfg.step <= timeToMinutes(cfg.to); m += cfg.step) out.push(minutesToTime(m));
       return out;
@@ -7489,19 +7635,43 @@
         .sort((a, b) => ((a.date + a.time) < (b.date + b.time) ? -1 : 1));
     }
 
-    // Pide un turno. Devuelve { ok, error, turn }.
-    function requestNutriTurn(username, date, time, reason, now) {
+    function buildNutriTurn(student, date, time, reason, mode, kind, createdBy) {
+      return {
+        id: 'nt-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        username: student.username, name: student.name, phone: student.phone || '',
+        date, time, reason, mode: NUTRI_MODES[mode] ? mode : 'PRESENCIAL', kind, created_by: createdBy, status: 'RESERVED'
+      };
+    }
+
+    // Valida que un horario se pueda tomar. Devuelve un mensaje de error o ''.
+    function nutriSlotError(date, time, now) {
+      if (nutriAllTimes(date).indexOf(time) === -1) return 'Ese horario no está disponible.';
+      if (nutriTakenTimes(date).indexOf(time) !== -1) return 'Ese horario ya fue tomado. Elegí otro.';
+      if (sessionStart(date, time) <= (now || nowDate())) return 'Ese horario ya pasó. Elegí otro.';
+      return '';
+    }
+
+    // El alumno pide un turno (presencial o virtual). Devuelve { ok, error, turn }.
+    function requestNutriTurn(username, date, time, reason, now, mode) {
       const student = JSON.parse(localStorage.getItem('cambioz_students_db') || '[]').find(s => s.username === username);
       if (!student) return { ok: false, error: 'Alumno no encontrado.' };
       if (nutriMyUpcoming(username, now).length) return { ok: false, error: 'Ya tenés un turno con la nutricionista. Cancelalo si querés pedir otro.' };
-      if (nutriAllTimes(date).indexOf(time) === -1) return { ok: false, error: 'Ese horario no está disponible.' };
-      if (nutriTakenTimes(date).indexOf(time) !== -1) return { ok: false, error: 'Ese horario ya fue tomado. Elegí otro.' };
-      if (sessionStart(date, time) <= (now || nowDate())) return { ok: false, error: 'Ese horario ya pasó. Elegí otro.' };
-      const turn = {
-        id: 'nt-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-        username, name: student.name, phone: student.phone || '',
-        date, time, reason: NUTRI_REASONS.indexOf(reason) === -1 ? NUTRI_REASONS[0] : reason, status: 'RESERVED'
-      };
+      const err = nutriSlotError(date, time, now);
+      if (err) return { ok: false, error: err };
+      const turn = buildNutriTurn(student, date, time, NUTRI_REASONS.indexOf(reason) === -1 ? NUTRI_REASONS[0] : reason, mode, 'CONSULTA', 'STUDENT');
+      const list = loadNutriTurns();
+      list.push(turn);
+      saveNutriTurns(list);
+      return { ok: true, turn };
+    }
+
+    // La nutricionista pacta un control de seguimiento: el alumno recibe una alerta. Devuelve { ok, error, turn }.
+    function scheduleNutriControl(username, date, time, mode, now) {
+      const student = JSON.parse(localStorage.getItem('cambioz_students_db') || '[]').find(s => s.username === username);
+      if (!student) return { ok: false, error: 'Elegí un alumno.' };
+      const err = nutriSlotError(date, time, now);
+      if (err) return { ok: false, error: err };
+      const turn = buildNutriTurn(student, date, time, NUTRI_CONTROL_REASON, mode, 'CONTROL', 'STAFF');
       const list = loadNutriTurns();
       list.push(turn);
       saveNutriTurns(list);
@@ -7517,19 +7687,233 @@
       return { ok: true };
     }
 
+    // Alerta para el alumno: su próximo turno (o control pactado) si es hoy, mañana o pasado mañana.
+    function nutriAlertFor(username, now) {
+      const n = now || nowDate();
+      const turn = nutriMyUpcoming(username, n)[0];
+      if (!turn) return null;
+      const dayDiff = daysBetweenIso(nutriIsoOf(n), turn.date);
+      if (dayDiff > 2) return null;
+      return { turn, dayDiff, label: dayDiff === 0 ? 'hoy' : dayDiff === 1 ? 'mañana' : 'pasado mañana', control: turn.kind === 'CONTROL' };
+    }
+
+    // ---------- Fichas del alumno (la completa la nutricionista en la entrevista) ----------
+    function loadNutriFiles() {
+      try { return JSON.parse(localStorage.getItem('cambioz_nutri_files') || '[]'); } catch (e) { return []; }
+    }
+    function saveNutriFiles(list) { localStorage.setItem('cambioz_nutri_files', JSON.stringify(list)); }
+    function nutriFilesFor(username) {
+      return loadNutriFiles().filter(f => f.username === username)
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.updated_at < b.updated_at ? 1 : -1)));
+    }
+    function nutriImc(weight, height) {
+      const w = Number(weight), h = Number(height) / 100;
+      return w > 0 && h > 0 ? Math.round(w / (h * h) * 10) / 10 : null;
+    }
+
+    // Guarda (o actualiza con editId) una ficha. Devuelve { ok, error, file }.
+    function saveNutriFile(input, editId) {
+      const student = loadStudentsDB().find(s => s.username === input.username);
+      if (!student) return { ok: false, error: 'Elegí un alumno.' };
+      const ranges = { weight_kg: [20, 400, 'El peso'], height_cm: [80, 250, 'La altura'], waist_cm: [30, 250, 'La cintura'], water_l: [0, 10, 'El agua'], sleep_h: [0, 24, 'El sueño'] };
+      const rec = {};
+      for (const k of Object.keys(ranges)) {
+        const raw = input[k];
+        if (raw === '' || raw === null || raw === undefined) { rec[k] = null; continue; }
+        const v = Number(raw);
+        if (!isFinite(v) || v < ranges[k][0] || v > ranges[k][1]) return { ok: false, error: ranges[k][2] + ' no es un valor válido.' };
+        rec[k] = v;
+      }
+      ['conditions', 'medications', 'allergies', 'recall24', 'activity', 'notes'].forEach(k => { rec[k] = String(input[k] || '').trim().slice(0, 800); });
+      rec.goal = NUTRI_GOALS.indexOf(input.goal) === -1 ? '' : input.goal;
+      rec.date = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || '')) ? input.date : isoToday();
+      rec.next_control = /^\d{4}-\d{2}-\d{2}$/.test(String(input.next_control || '')) ? input.next_control : '';
+      const filled = Object.keys(ranges).some(k => rec[k] !== null) || rec.goal || ['conditions', 'medications', 'allergies', 'recall24', 'activity', 'notes'].some(k => rec[k]);
+      if (!filled) return { ok: false, error: 'Completá al menos un dato de la ficha.' };
+      const list = loadNutriFiles();
+      let file;
+      if (editId) {
+        file = list.find(f => f.id === editId && f.username === student.username);
+        if (!file) return { ok: false, error: 'La ficha ya no existe.' };
+        Object.assign(file, rec, { updated_at: nowDate().toISOString() });
+      } else {
+        file = Object.assign({ id: 'nf-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), username: student.username, name: student.name, turn_id: input.turn_id || null, created_at: nowDate().toISOString(), updated_at: nowDate().toISOString() }, rec);
+        list.push(file);
+      }
+      saveNutriFiles(list);
+      return { ok: true, file };
+    }
+
+    // ---------- Plan nutricional (lo carga la nutricionista; el alumno lo ve y lo descarga) ----------
+    function loadNutriPlans() {
+      try { return JSON.parse(localStorage.getItem('cambioz_nutri_plans') || '[]'); } catch (e) { return []; }
+    }
+    function saveNutriPlans(list) { localStorage.setItem('cambioz_nutri_plans', JSON.stringify(list)); }
+    function nutriPlansFor(username) {
+      return loadNutriPlans().filter(p => p.username === username).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    }
+    function nutriUnseenPlans(username) { return nutriPlansFor(username).filter(p => !p.seen); }
+    function markNutriPlansSeen(username) {
+      const list = loadNutriPlans();
+      let changed = false;
+      list.forEach(p => { if (p.username === username && !p.seen) { p.seen = true; changed = true; } });
+      if (changed) saveNutriPlans(list);
+    }
+
+    // input: { username, title, text, file: { name, data } | null }. Devuelve { ok, error, plan }.
+    function saveNutriPlan(input) {
+      const student = loadStudentsDB().find(s => s.username === input.username);
+      if (!student) return { ok: false, error: 'Elegí un alumno.' };
+      const title = String(input.title || '').trim();
+      if (title.length < 3) return { ok: false, error: 'Escribí un título para el plan (mínimo 3 letras).' };
+      const text = String(input.text || '').trim().slice(0, 6000);
+      let file = null;
+      if (input.file && input.file.data) {
+        const m = NUTRI_FILE_REGEX.exec(String(input.file.data));
+        if (!m) return { ok: false, error: 'El archivo debe ser un PDF o una imagen (JPG, PNG o WEBP).' };
+        if (String(input.file.data).length > NUTRI_FILE_MAX) return { ok: false, error: 'El archivo es muy pesado (máximo 1 MB). Probá con uno más liviano.' };
+        file = { name: String(input.file.name || 'plan-nutricional').slice(0, 80), type: m[1], data: input.file.data };
+      }
+      if (!text && !file) return { ok: false, error: 'Escribí el plan o adjuntá un archivo.' };
+      const plan = { id: 'np-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), username: student.username, name: student.name, title: title.slice(0, 80), text, file, created_at: nowDate().toISOString(), seen: false };
+      const list = loadNutriPlans();
+      list.push(plan);
+      try { saveNutriPlans(list); } catch (e) { return { ok: false, error: 'No se pudo guardar (el navegador no tiene espacio). Probá con un archivo más liviano.' }; }
+      return { ok: true, plan };
+    }
+
+    function deleteNutriPlan(id) {
+      const list = loadNutriPlans();
+      const next = list.filter(p => p.id !== id);
+      saveNutriPlans(next);
+      return list.length - next.length;
+    }
+
+    // Plan de ejemplo para mostrar el demo sin tener un archivo a mano.
+    function nutriSamplePlan(studentName) {
+      return {
+        title: 'Plan de alimentación semanal',
+        text: ['Plan de alimentación · ' + (studentName || 'Alumno'), '',
+          'DESAYUNO: infusión sin azúcar, 2 tostadas integrales con queso untable y una fruta.',
+          'COLACIÓN: yogur natural con un puñado de frutos secos.',
+          'ALMUERZO: porción de proteína magra (pollo, pescado o huevos), ensalada variada y una guarnición de arroz integral o legumbres.',
+          'MERIENDA: licuado de fruta con leche descremada y avena.',
+          'CENA: verduras salteadas o al horno con una porción de proteína.',
+          '', 'RECOMENDACIONES', '- Tomar 2 litros de agua por día.', '- Evitar bebidas azucaradas y frituras.', '- Entrenar en ayunas solo si lo indica la nutricionista.',
+          '', 'Próximo control: según agenda de la nutricionista.', '', '(Plan de ejemplo para el demo.)'].join('\n')
+      };
+    }
+
+    // ---------- Descargas (solo navegador) ----------
+    function nutriDataUrlToBlob(dataUrl) {
+      const [head, b64] = String(dataUrl).split(',');
+      const type = (/data:([^;]+);/.exec(head) || [])[1] || 'application/octet-stream';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type });
+    }
+    function nutriDownloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    function nutriSafeName(title, ext) {
+      return (String(title).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'plan-nutricional') + '.' + ext;
+    }
+    function downloadNutriPlan(id) {
+      const p = loadNutriPlans().find(x => x.id === id);
+      if (!p) return;
+      if (p.file) { nutriDownloadBlob(nutriDataUrlToBlob(p.file.data), p.file.name); return; }
+      nutriDownloadBlob(new Blob([p.title + '\n\n' + p.text], { type: 'text/plain;charset=utf-8' }), nutriSafeName(p.title, 'txt'));
+    }
+    function openNutriPlanFile(id) {
+      const p = loadNutriPlans().find(x => x.id === id);
+      if (!p || !p.file) return;
+      window.open(URL.createObjectURL(nutriDataUrlToBlob(p.file.data)), '_blank');
+    }
+
     // ---------- UI alumno ----------
+    let nutriView = 'week';      // 'week' | 'fortnight' | 'month'
+    let nutriPage = 0;           // desplazamiento del calendario, en períodos
+    let nutriOpen = false;       // calendario desplegado
     let nutriDay = null;
     let nutriTime = null;
     let nutriReason = NUTRI_REASONS[0];
+    let nutriMode = 'PRESENCIAL';
+    let nutriPlanOpen = null;    // plan con la vista abierta
 
     function openNutri() {
-      nutriDay = null; nutriTime = null; nutriReason = NUTRI_REASONS[0];
+      nutriDay = null; nutriTime = null; nutriReason = NUTRI_REASONS[0]; nutriMode = 'PRESENCIAL'; nutriPage = 0; nutriOpen = false; nutriPlanOpen = null;
       goStudentScreen('nutri');
     }
 
     function pickNutriDay(iso) { nutriDay = iso; nutriTime = null; renderNutri(); }
     function pickNutriTime(t) { nutriTime = t; renderNutri(); }
     function pickNutriReason(r) { nutriReason = r; renderNutri(); }
+    function pickNutriMode(m) { nutriMode = m; renderNutri(); }
+    function toggleNutriCalendar() { nutriOpen = !nutriOpen; renderNutri(); }
+    function setNutriView(v) { nutriView = v; nutriPage = 0; nutriDay = null; nutriTime = null; renderNutri(); }
+    function moveNutriPage(d) { nutriPage = Math.max(0, nutriPage + d); renderNutri(); }
+    function toggleNutriPlanView(id) { nutriPlanOpen = nutriPlanOpen === id ? null : id; renderNutri(); }
+
+    // Estado de un día para el calendario: past | closed | full | free (con cantidad de libres).
+    function nutriDayInfo(iso, now) {
+      const n = now || nowDate();
+      if (iso < nutriIsoOf(n)) return { state: 'past' };
+      const all = nutriAllTimes(iso);
+      if (!all.length) return { state: 'closed' };
+      const future = all.filter(t => sessionStart(iso, t) > n);
+      if (!future.length) return { state: 'past' };
+      const free = nutriFreeTimes(iso, n).length;
+      return free ? { state: 'free', free, total: all.length } : { state: 'full', total: all.length };
+    }
+
+    // Calendario en filas de 7 (lunes a domingo). admin: muestra ocupados/total en lugar de libres.
+    function nutriCalendarHtml(start, len, selected, onPick, admin) {
+      const now = nowDate();
+      const heads = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(d => `<div class="text-center text-[10px] font-bold uppercase text-zinc-500 pb-1">${d}</div>`).join('');
+      let cells = '';
+      for (let i = 0; i < len; i++) {
+        const iso = isoAddDays(start, i);
+        const info = nutriDayInfo(iso, now);
+        const dt = dateFromIso(iso);
+        const sel = iso === selected;
+        const cls = sel ? 'border-brand-yellow bg-brand-yellow text-zinc-950'
+          : info.state === 'free' ? 'border-emerald-500/60 bg-emerald-950/30 text-emerald-200'
+          : info.state === 'full' ? 'border-red-500/50 bg-red-950/20 text-red-300'
+          : 'border-zinc-800 bg-zinc-900/40 text-zinc-600';
+        const booked = info.total ? info.total - (info.free || 0) : 0;
+        const caption = info.state === 'free' ? (admin ? booked + '/' + info.total : info.free + ' lib.')
+          : info.state === 'full' ? (admin ? booked + '/' + info.total : 'Lleno') : '';
+        const clickable = info.state === 'free' || (admin && info.state !== 'past');
+        cells += `<button type="button" ${clickable && onPick ? `onclick="${onPick}('${iso}')"` : 'disabled'} aria-label="${formatDayLong(iso)}" class="min-h-[52px] rounded-lg border px-0.5 py-1 text-center leading-tight ${cls}">
+          <div class="text-[9px] font-bold uppercase opacity-70">${dt.getDate() === 1 || i === 0 ? MONTH_SHORT_NUTRI[dt.getMonth()] : '&nbsp;'}</div>
+          <div class="text-base font-black">${dt.getDate()}</div><div class="text-[9px] font-bold">${caption || '&nbsp;'}</div></button>`;
+      }
+      return `<div class="grid grid-cols-7 gap-1">${heads}${cells}</div>`;
+    }
+    const MONTH_SHORT_NUTRI = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+    function nutriPlansHtml(user, cfg) {
+      const plans = nutriPlansFor(user.username);
+      if (!plans.length) return '';
+      return '<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Mi plan nutricional</h4><div class="space-y-2 mb-4">' + plans.map(p => {
+        const open = nutriPlanOpen === p.id;
+        const date = new Date(p.created_at).toLocaleDateString('es-AR');
+        const preview = !open ? '' : `<div class="mt-3 rounded-xl border border-brand-border bg-black/60 p-3 text-[12px] text-zinc-200 whitespace-pre-line leading-relaxed">${p.text ? escHtml(p.text) : ''}${p.file && p.file.type.indexOf('image/') === 0 ? `<img src="${p.file.data}" alt="Plan nutricional" class="mt-2 w-full rounded-lg" />` : ''}${p.file && p.file.type === 'application/pdf' ? '<p class="mt-2 text-zinc-400">Es un archivo PDF: usá "Abrir PDF" o "Descargar".</p>' : ''}</div>`;
+        return `<div class="rounded-2xl border border-brand-yellow/40 bg-zinc-900 p-3.5">
+          <div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-sm font-extrabold text-white leading-tight">${escHtml(p.title)}</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">${escHtml(cfg.name)} · ${date}${p.seen ? '' : ' · <span class="text-brand-yellow font-bold">Nuevo</span>'}</div></div>
+          <i class="fa-solid ${p.file && p.file.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-lines'} text-brand-yellow text-xl shrink-0"></i></div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            ${p.text || (p.file && p.file.type.indexOf('image/') === 0) ? `<button onclick="toggleNutriPlanView('${p.id}')" class="flex-1 min-w-[7rem] rounded-xl py-2.5 text-xs font-bold border border-brand-yellow/60 text-brand-yellow">${open ? 'Ocultar' : 'Ver plan'}</button>` : ''}
+            ${p.file && p.file.type === 'application/pdf' ? `<button onclick="openNutriPlanFile('${p.id}')" class="flex-1 min-w-[7rem] rounded-xl py-2.5 text-xs font-bold border border-brand-yellow/60 text-brand-yellow">Abrir PDF</button>` : ''}
+            <button onclick="downloadNutriPlan('${p.id}')" class="flex-1 min-w-[7rem] btn-glossy rounded-xl py-2.5 text-xs font-bold"><i class="fa-solid fa-download mr-1.5"></i>Descargar</button></div>${preview}</div>`;
+      }).join('') + '</div>';
+    }
 
     function renderNutri() {
       const user = getCurrentStudent();
@@ -7538,68 +7922,80 @@
       const cfg = loadNutriConfig();
       const now = nowDate();
       const mine = nutriMyUpcoming(user.username, now)[0];
+      markNutriPlansSeen(user.username);
+      if (typeof renderStudentHomeDots === 'function') renderStudentHomeDots(user);
 
       let html = `<div class="flex items-center gap-3 rounded-2xl border border-brand-yellow/40 bg-zinc-900 p-3.5 mb-4">
         <div class="h-12 w-12 shrink-0 rounded-full border-2 border-brand-yellow/80 flex items-center justify-center text-brand-yellow"><i class="fa-solid fa-apple-whole text-xl"></i></div>
         <div class="min-w-0"><div class="text-sm font-extrabold text-white">${escHtml(cfg.name)}</div>
-        <div class="text-[11px] text-zinc-400">Consulta de ${cfg.step} minutos</div></div></div>`;
+        <div class="text-[11px] text-zinc-400">Consulta de ${cfg.step} minutos · presencial o virtual</div></div></div>`;
 
       if (mine) {
-        html += `<div class="rounded-2xl border-2 border-emerald-500/60 bg-emerald-950/30 p-4 text-center mb-3">
-          <i class="fa-solid fa-circle-check text-emerald-400 text-3xl"></i>
-          <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 mt-2">Tu turno</div>
+        const alert = nutriAlertFor(user.username, now);
+        const isControl = mine.kind === 'CONTROL';
+        html += `${alert ? `<div class="rounded-xl border border-brand-yellow bg-brand-yellow/10 px-3 py-2.5 mb-3 flex items-center gap-2.5 text-[12px] font-bold text-brand-yellow"><i class="fa-solid fa-bell"></i><span>${isControl ? 'Control de seguimiento' : 'Tu turno'} ${alert.label} a las ${mine.time}</span></div>` : ''}
+          <div class="rounded-2xl border-2 border-emerald-500/60 bg-emerald-950/30 p-4 text-center mb-3">
+          <i class="fa-solid ${mine.mode === 'VIRTUAL' ? 'fa-video' : 'fa-location-dot'} text-emerald-400 text-3xl"></i>
+          <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 mt-2">${isControl ? 'Control pactado con la nutricionista' : 'Tu turno'}</div>
           <div class="text-4xl font-black text-white leading-none mt-1">${mine.time}</div>
           <div class="text-sm font-bold text-white mt-1.5">${formatDayLong(mine.date)}</div>
-          <div class="text-[11px] text-zinc-300 mt-1">${escHtml(mine.reason)} · ${escHtml(cfg.name)}</div>
-          <div class="text-[10px] text-zinc-400 mt-2">Llegá 5 minutos antes.</div></div>
-          <button onclick="handleCancelNutri('${mine.id}')" class="w-full rounded-xl py-3 text-sm font-bold border border-red-500/50 text-red-300">Cancelar turno</button>`;
+          <div class="inline-block mt-2 px-3 py-1 rounded-full border border-emerald-400/50 text-[11px] font-bold text-emerald-200">${nutriModeLabel(mine.mode)}</div>
+          <div class="text-[11px] text-zinc-300 mt-2">${escHtml(mine.reason)} · ${escHtml(cfg.name)}</div>
+          <div class="text-[10px] text-zinc-400 mt-1">${mine.mode === 'VIRTUAL' ? 'La nutricionista te comparte el enlace de la videollamada.' : 'Llegá 5 minutos antes.'}</div></div>
+          <button onclick="handleCancelNutri('${mine.id}')" class="w-full rounded-xl py-3 text-sm font-bold border border-red-500/50 text-red-300 mb-4">Cancelar turno</button>`;
+        html += nutriPlansHtml(user, cfg);
         body.innerHTML = html;
         return;
       }
 
-      // 1) Día
-      const days = [];
-      for (let i = 0; i < 14 && days.length < 8; i++) {
-        const iso = isoAddDays(isoToday(), i);
-        if (nutriAllTimes(iso).length) days.push({ iso, free: nutriFreeTimes(iso, now).length });
-      }
-      if (!nutriDay || !days.some(d => d.iso === nutriDay && d.free)) {
-        const first = days.find(d => d.free);
-        nutriDay = first ? first.iso : null;
-      }
-      html += '<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">1 · Elegí el día</h4><div class="flex gap-2 overflow-x-auto pb-2 mb-3 scrollbar-none">';
-      html += days.map(d => {
-        const dt = dateFromIso(d.iso), sel = d.iso === nutriDay;
-        return `<button onclick="pickNutriDay('${d.iso}')" ${d.free ? '' : 'disabled'} class="shrink-0 w-14 rounded-xl border py-2 text-center ${sel ? 'border-brand-yellow bg-brand-yellow text-zinc-950' : (d.free ? 'border-brand-border bg-zinc-900 text-white' : 'border-zinc-800 bg-zinc-900/40 text-zinc-600')}">
-          <div class="text-[10px] font-bold uppercase">${WEEKDAY_SHORT[dt.getDay()]}</div><div class="text-lg font-black leading-tight">${dt.getDate()}</div></button>`;
-      }).join('') + '</div>';
+      html += nutriPlansHtml(user, cfg);
 
-      // 2) Horario
+      // Calendario desplegable
+      html += `<button type="button" onclick="toggleNutriCalendar()" aria-expanded="${nutriOpen}" class="w-full flex items-center justify-between gap-2 btn-glossy rounded-xl px-4 py-3.5 text-sm font-bold mb-3"><span><i class="fa-solid fa-calendar-days mr-2"></i>Pedir turno</span><i class="fa-solid fa-chevron-${nutriOpen ? 'up' : 'down'}"></i></button>`;
+      if (!nutriOpen) { body.innerHTML = html; return; }
+
+      const len = NUTRI_VIEW_DAYS[nutriView];
+      const start = isoAddDays(mondayOfIso(isoToday()), nutriPage * len);
+      const viewBtn = (v, label) => `<button onclick="setNutriView('${v}')" class="flex-1 py-2 text-xs font-bold rounded-lg ${nutriView === v ? 'bg-brand-yellow text-zinc-950' : 'text-zinc-300'}">${label}</button>`;
+      html += `<div class="rounded-2xl border border-brand-border bg-zinc-900 p-3 mb-4">
+        <div class="flex bg-black/60 border border-brand-border rounded-xl p-1 mb-3">${viewBtn('week', 'Semana')}${viewBtn('fortnight', '15 días')}${viewBtn('month', 'Mes')}</div>
+        <div class="flex items-center justify-between mb-2">
+          <button onclick="moveNutriPage(-1)" ${nutriPage === 0 ? 'disabled' : ''} aria-label="Anterior" class="h-10 w-10 rounded-lg border border-brand-border text-white ${nutriPage === 0 ? 'opacity-30' : ''}"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="text-xs font-bold text-zinc-200 text-center">${formatDateAR(start)} al ${formatDateAR(isoAddDays(start, len - 1))}</div>
+          <button onclick="moveNutriPage(1)" aria-label="Siguiente" class="h-10 w-10 rounded-lg border border-brand-border text-white"><i class="fa-solid fa-chevron-right"></i></button></div>
+        ${nutriCalendarHtml(start, len, nutriDay, 'pickNutriDay', false)}
+        <div class="flex flex-wrap gap-x-3 gap-y-1 mt-3 text-[10px] text-zinc-400">
+          <span><i class="fa-solid fa-square text-emerald-500"></i> Con turnos libres</span><span><i class="fa-solid fa-square text-red-500"></i> Lleno</span><span><i class="fa-solid fa-square text-zinc-600"></i> Sin atención</span></div></div>`;
+
       if (!nutriDay) {
-        html += '<div class="rounded-xl border border-dashed border-brand-border p-4 text-xs text-zinc-300 text-center">No hay turnos disponibles por el momento.</div>';
+        html += '<div class="rounded-xl border border-dashed border-brand-border p-4 text-xs text-zinc-300 text-center">Tocá un día verde para ver los horarios.</div>';
         body.innerHTML = html;
         return;
       }
+
+      // Horarios del día elegido: libres y ocupados
       const taken = nutriTakenTimes(nutriDay);
-      const times = nutriAllTimes(nutriDay).filter(t => sessionStart(nutriDay, t) > now);
-      html += `<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">2 · Elegí el horario</h4><div class="grid grid-cols-4 gap-2 mb-4">`;
+      const times = nutriAllTimes(nutriDay);
+      html += `<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">${formatDayLong(nutriDay)}</h4><div class="grid grid-cols-4 gap-2 mb-4">`;
       html += times.map(t => {
-        const isTaken = taken.indexOf(t) !== -1, sel = t === nutriTime;
-        return `<button onclick="pickNutriTime('${t}')" ${isTaken ? 'disabled' : ''} class="rounded-xl border py-2.5 text-sm font-bold ${sel ? 'border-brand-yellow bg-brand-yellow text-zinc-950' : (isTaken ? 'border-zinc-800 bg-zinc-900/40 text-zinc-600 line-through' : 'border-brand-yellow/50 bg-zinc-900 text-brand-yellow')}">${t}</button>`;
+        const isTaken = taken.indexOf(t) !== -1, past = sessionStart(nutriDay, t) <= now, sel = t === nutriTime;
+        const blocked = isTaken || past;
+        return `<button onclick="pickNutriTime('${t}')" ${blocked ? 'disabled' : ''} class="rounded-xl border py-2 text-center ${sel ? 'border-brand-yellow bg-brand-yellow text-zinc-950' : isTaken ? 'border-red-500/40 bg-red-950/20 text-red-300' : past ? 'border-zinc-800 bg-zinc-900/40 text-zinc-600' : 'border-emerald-500/50 bg-emerald-950/20 text-white'}"><div class="text-sm font-bold ${blocked ? 'line-through' : ''}">${t}</div><div class="text-[9px] font-bold uppercase">${isTaken ? 'Ocupado' : past ? 'Pasó' : 'Libre'}</div></button>`;
       }).join('') + '</div>';
 
-      // 3) Motivo
-      html += '<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">3 · Motivo de la consulta</h4><div class="flex flex-wrap gap-2 mb-4">';
-      html += NUTRI_REASONS.map(r => `<button onclick="pickNutriReason('${r}')" class="rounded-full border px-3.5 py-2 text-xs font-bold ${r === nutriReason ? 'border-brand-yellow bg-brand-yellow/15 text-brand-yellow' : 'border-brand-border bg-zinc-900 text-zinc-300'}">${r}</button>`).join('') + '</div>';
-
-      html += `<button onclick="submitNutri()" ${nutriTime ? '' : 'disabled'} class="btn-glossy w-full rounded-xl py-3.5 text-sm font-bold ${nutriTime ? '' : 'opacity-40'}"><i class="fa-solid fa-calendar-check mr-1.5"></i>${nutriTime ? `Pedir turno · ${nutriTime}` : 'Elegí un horario'}</button>`;
+      // Modalidad y motivo
+      const modeBtn = (m, icon) => `<button onclick="pickNutriMode('${m}')" aria-pressed="${nutriMode === m}" class="flex-1 rounded-xl border py-3 text-sm font-bold ${nutriMode === m ? 'border-brand-yellow bg-brand-yellow/15 text-brand-yellow' : 'border-brand-border text-zinc-300'}"><i class="fa-solid ${icon} mr-1.5"></i>${nutriModeLabel(m)}</button>`;
+      html += `<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Modalidad</h4><div class="flex gap-2 mb-4">${modeBtn('PRESENCIAL', 'fa-location-dot')}${modeBtn('VIRTUAL', 'fa-video')}</div>`;
+      html += '<h4 class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Motivo de la consulta</h4><div class="flex flex-wrap gap-2 mb-4">';
+      html += NUTRI_REASONS.map(r => `<button onclick="pickNutriReason('${r}')" class="rounded-full border px-3.5 py-2 text-xs font-bold ${r === nutriReason ? 'border-brand-yellow bg-brand-yellow/15 text-brand-yellow' : 'border-brand-border text-zinc-300'}">${r}</button>`).join('') + '</div>';
+      html += `<button onclick="submitNutri()" ${nutriTime ? '' : 'disabled'} class="btn-glossy w-full rounded-xl py-3.5 text-sm font-bold ${nutriTime ? '' : 'opacity-40'}"><i class="fa-solid fa-calendar-check mr-1.5"></i>${nutriTime ? 'Confirmar ' + nutriTime + ' · ' + nutriModeLabel(nutriMode) : 'Elegí un horario'}</button>`;
       body.innerHTML = html;
     }
 
     function submitNutri() {
       const user = getCurrentStudent();
       if (!user || !nutriDay || !nutriTime) return;
-      const res = requestNutriTurn(user.username, nutriDay, nutriTime, nutriReason);
+      const res = requestNutriTurn(user.username, nutriDay, nutriTime, nutriReason, nowDate(), nutriMode);
       if (!res.ok) { showToast(escHtml(res.error), 3500); renderNutri(); return; }
       showToast('✅ ¡Turno reservado!', 2500);
       renderNutri();
@@ -7614,8 +8010,100 @@
       renderNutri();
     }
 
-    // ---------- UI Staff (dentro de Ajustes > Reservas) ----------
+    // Alertas en el inicio: punto rojo en "Turno Nutri" (turno próximo o plan nuevo) y aviso una vez por sesión.
+    function renderStudentHomeDots(user) {
+      try {
+        const alert = nutriAlertFor(user.username, nowDate());
+        const unseen = nutriUnseenPlans(user.username).length;
+        const dot = document.getElementById('home-nutri-dot');
+        if (dot) dot.classList.toggle('hidden', !(alert || unseen));
+        return { alert, unseen };
+      } catch (e) { return null; }
+    }
+
+    function announceNutriAlerts(user) {
+      try {
+        const info = renderStudentHomeDots(user);
+        if (!info) return;
+        const say = (key, html) => { if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, '1'); showToast(html, 6000); } };
+        if (info.alert) {
+          const t = info.alert.turn;
+          say('cambioz_nutri_alert_' + t.id, `<strong class="text-brand-yellow">🔔 ${t.kind === 'CONTROL' ? 'Control de seguimiento' : 'Turno con la nutri'} ${info.alert.label}</strong> a las ${t.time} · ${nutriModeLabel(t.mode)}`);
+        } else if (info.unseen) {
+          say('cambioz_nutri_plan_' + user.username, '<strong class="text-brand-yellow">🥗 Tu nutricionista cargó tu plan</strong>. Lo ves en Turno Nutri.');
+        }
+      } catch (e) { /* sin avisos */ }
+    }
+
+    // ---------- UI Staff: Turnos de nutri ----------
+    let nutriAgendaFilter = 'upcoming';
+    let nutriFichaUser = '';
+    let nutriFichaEditId = null;
+    let nutriFichaTurn = null;
+    let nutriPlanUser = '';
+    let nutriPlanPickedFile = null;
+
+    const nutriStudentOptions = selected => loadStudentsDB().filter(s => s.active !== false)
+      .map(s => `<option value="${escHtml(s.username)}" ${s.username === selected ? 'selected' : ''}>${escHtml(s.name)} (${escHtml(s.username)})</option>`).join('');
+
+    // Agenda: turnos agendados, ficha rápida y control de seguimiento.
     function fillNutriAdmin() {
+      document.getElementById('nutri-control-student').innerHTML = '<option value="">Elegí un alumno</option>' + nutriStudentOptions('');
+      const dates = [];
+      for (let i = 0; i < 28 && dates.length < 14; i++) { const iso = isoAddDays(isoToday(), i); if (nutriFreeTimes(iso).length) dates.push(iso); }
+      document.getElementById('nutri-control-date').innerHTML = dates.length ? dates.map(d => `<option value="${d}">${formatDayLong(d)}</option>`).join('') : '<option value="">Sin días libres</option>';
+      fillNutriControlTimes();
+      document.getElementById('nutri-control-msg').innerText = '';
+      renderNutriAdminList();
+    }
+
+    function fillNutriControlTimes() {
+      const date = document.getElementById('nutri-control-date').value;
+      const times = date ? nutriFreeTimes(date) : [];
+      document.getElementById('nutri-control-time').innerHTML = times.length ? times.map(t => `<option value="${t}">${t}</option>`).join('') : '<option value="">—</option>';
+    }
+
+    function handleNutriControl(e) {
+      if (e) e.preventDefault();
+      const $ = id => document.getElementById(id);
+      const res = scheduleNutriControl($('nutri-control-student').value, $('nutri-control-date').value, $('nutri-control-time').value, $('nutri-control-mode').value);
+      const msg = $('nutri-control-msg');
+      msg.className = 'text-[11px] ' + (res.ok ? 'text-emerald-400' : 'text-red-300');
+      msg.innerText = res.ok ? `✓ Control agendado para ${res.turn.name}: ${formatDayLong(res.turn.date)} ${res.turn.time}. El alumno recibe una alerta.` : res.error;
+      if (res.ok) fillNutriAdmin();
+      if (res.ok) msg.innerText = `✓ Control agendado para ${res.turn.name}: ${formatDayLong(res.turn.date)} ${res.turn.time}. El alumno recibe una alerta.`;
+    }
+
+    function setNutriAgendaFilter(f) { nutriAgendaFilter = f; renderNutriAdminList(); }
+
+    function renderNutriAdminList() {
+      const el = document.getElementById('nutri-admin-list');
+      const now = nowDate();
+      const all = loadNutriTurns().filter(t => t.status === 'RESERVED');
+      const up = all.filter(t => sessionStart(t.date, t.time) > now).sort((a, b) => ((a.date + a.time) < (b.date + b.time) ? -1 : 1));
+      const past = all.filter(t => sessionStart(t.date, t.time) <= now).sort((a, b) => ((a.date + a.time) < (b.date + b.time) ? 1 : -1)).slice(0, 30);
+      const list = nutriAgendaFilter === 'past' ? past : up;
+      const pill = (f, label, n) => `<button type="button" onclick="setNutriAgendaFilter('${f}')" aria-pressed="${nutriAgendaFilter === f}" class="px-3 py-2 rounded-xl text-xs font-bold border ${nutriAgendaFilter === f ? 'bg-brand-yellow text-zinc-950 border-brand-yellow' : 'bg-brand-card text-zinc-200 border-brand-border'}">${label} (${n})</button>`;
+      const filters = document.getElementById('nutri-agenda-filters');
+      if (filters) filters.innerHTML = pill('upcoming', 'Próximos', up.length) + pill('past', 'Anteriores', past.length);
+      el.innerHTML = list.length ? list.map(t => {
+        const virtual = t.mode === 'VIRTUAL';
+        return `<div class="flex flex-wrap items-center justify-between gap-2 border border-brand-border/50 rounded-xl p-2.5">
+        <div class="min-w-0"><div class="text-xs font-bold text-white">${formatDayLong(t.date)} · ${t.time} · ${escHtml(t.name)}</div>
+        <div class="text-[11px] text-zinc-400 mt-0.5"><span class="px-1.5 py-0.5 rounded border ${virtual ? 'border-sky-500/50 text-sky-300' : 'border-emerald-500/50 text-emerald-300'} font-bold">${nutriModeLabel(t.mode)}</span> ${t.kind === 'CONTROL' ? '<span class="px-1.5 py-0.5 rounded border border-brand-yellow/50 text-brand-yellow font-bold">Control</span> ' : ''}${escHtml(t.reason)}${t.phone ? ' · Tel: ' + escHtml(t.phone) : ''}</div></div>
+        <div class="flex items-center gap-3 shrink-0"><button onclick="openNutriFicha('${escHtml(t.username)}', '${t.id}')" class="text-brand-yellow font-bold text-[11px] uppercase"><i class="fa-solid fa-clipboard-list mr-1"></i>Ficha</button>
+        ${nutriAgendaFilter === 'upcoming' ? `<button onclick="handleAdminCancelNutri('${t.id}')" class="text-red-300 hover:text-red-200 text-[11px] font-bold uppercase">Cancelar</button>` : ''}</div></div>`;
+      }).join('') : `<p class="text-[11px] text-zinc-500">${nutriAgendaFilter === 'past' ? 'Todavía no hay turnos anteriores.' : 'No hay turnos próximos con la nutricionista.'}</p>`;
+    }
+
+    function handleAdminCancelNutri(id) {
+      if (!appConfirm('¿Cancelar este turno?', () => handleAdminCancelNutri(id))) return;
+      cancelNutriTurn(id, null);
+      renderNutriAdminList();
+    }
+
+    // Disponibilidad: días y horario de atención, días sin atención y vista del calendario (ocupados / total).
+    function fillNutriAvailability() {
       const c = loadNutriConfig();
       document.getElementById('nutri-name').value = c.name;
       document.getElementById('nutri-from').value = c.from;
@@ -7623,7 +8111,8 @@
       document.getElementById('nutri-step').value = c.step;
       [0, 1, 2, 3, 4, 5, 6].forEach(d => { document.getElementById('nutri-day-' + d).checked = c.days.indexOf(d) !== -1; });
       document.getElementById('nutri-msg').innerText = '';
-      renderNutriAdminList();
+      document.getElementById('nutri-block-date').min = isoToday();
+      renderNutriAvailability();
     }
 
     function handleSaveNutriConfig(e) {
@@ -7636,27 +8125,158 @@
         days: [0, 1, 2, 3, 4, 5, 6].filter(d => document.getElementById('nutri-day-' + d).checked)
       });
       const msg = document.getElementById('nutri-msg');
-      msg.className = 'text-[10px] ' + (res.ok ? 'text-emerald-400' : 'text-red-300');
+      msg.className = 'text-[11px] ' + (res.ok ? 'text-emerald-400' : 'text-red-300');
       msg.innerText = res.ok ? '✓ Horario guardado.' : res.error;
+      if (res.ok) renderNutriAvailability();
     }
 
-    function renderNutriAdminList() {
-      const el = document.getElementById('nutri-admin-list');
-      const now = nowDate();
-      const list = loadNutriTurns().filter(t => t.status === 'RESERVED' && sessionStart(t.date, t.time) > now)
-        .sort((a, b) => ((a.date + a.time) < (b.date + b.time) ? -1 : 1));
-      el.innerHTML = list.length ? list.map(t => `<div class="flex items-center justify-between gap-2 border border-brand-border/50 rounded-xl p-2.5">
-        <div class="min-w-0"><div class="text-xs font-bold text-white">${t.time} · ${escHtml(t.name)}</div>
-        <div class="text-[10px] text-zinc-400">${formatDayLong(t.date)} · ${escHtml(t.reason)}${t.phone ? ' · Tel: ' + escHtml(t.phone) : ''}</div></div>
-        <button onclick="handleAdminCancelNutri('${t.id}')" class="shrink-0 text-red-300 hover:text-red-200 text-[10px] font-bold uppercase">Cancelar</button></div>`).join('')
-        : '<p class="text-[11px] text-zinc-500">No hay turnos próximos con la nutricionista.</p>';
+    function handleBlockNutriDay(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('nutri-block-date');
+      const res = setNutriDayBlocked(input.value, true);
+      const msg = document.getElementById('nutri-block-msg');
+      msg.className = 'text-[11px] ' + (res.ok ? 'text-emerald-400' : 'text-red-300');
+      msg.innerText = !res.ok ? res.error : '✓ Día sin atención.' + (res.affected ? ` Ojo: ya hay ${res.affected} turno${res.affected === 1 ? '' : 's'} ese día; avisá a esos alumnos y cancelalos desde la Agenda.` : '');
+      if (res.ok) { input.value = ''; renderNutriAvailability(); }
     }
 
-    function handleAdminCancelNutri(id) {
-      if (!appConfirm('¿Cancelar este turno?', () => handleAdminCancelNutri(id))) return;
-      cancelNutriTurn(id, null);
-      renderNutriAdminList();
+    function handleUnblockNutriDay(date) { setNutriDayBlocked(date, false); renderNutriAvailability(); }
+
+    function renderNutriAvailability() {
+      const cfg = loadNutriConfig();
+      const blocked = cfg.blocked_dates.filter(d => d >= isoToday());
+      document.getElementById('nutri-blocked-list').innerHTML = blocked.length ? blocked.map(d => `<span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-red-500/40 text-red-200 text-xs font-bold">${formatDayLong(d)}<button type="button" onclick="handleUnblockNutriDay('${d}')" aria-label="Quitar" class="text-red-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button></span>`).join(' ') : '<span class="text-[11px] text-zinc-500">No hay días bloqueados.</span>';
+      const start = mondayOfIso(isoToday());
+      document.getElementById('nutri-overview').innerHTML = nutriCalendarHtml(start, 28, null, '', true);
     }
+
+    // Fichas: la completa la nutricionista durante la entrevista.
+    function openNutriFicha(username, turnId) {
+      nutriFichaUser = username; nutriFichaEditId = null; nutriFichaTurn = turnId || null;
+      openAdminTab('nutri', 'nutrificha');
+    }
+
+    const NUTRI_FICHA_FIELDS = ['weight_kg', 'height_cm', 'waist_cm', 'water_l', 'sleep_h', 'conditions', 'medications', 'allergies', 'recall24', 'activity', 'notes'];
+
+    function fillNutriFicha() {
+      const sel = document.getElementById('nf-student');
+      sel.innerHTML = '<option value="">Elegí un alumno</option>' + nutriStudentOptions(nutriFichaUser);
+      document.getElementById('nf-goal').innerHTML = '<option value="">—</option>' + NUTRI_GOALS.map(g => `<option>${g}</option>`).join('');
+      nutriFichaChanged(true);
+    }
+
+    function nutriFichaChanged(keepEdit) {
+      nutriFichaUser = document.getElementById('nf-student').value;
+      if (!keepEdit) { nutriFichaEditId = null; nutriFichaTurn = null; }
+      loadNutriFichaForm(nutriFichaEditId ? nutriFilesFor(nutriFichaUser).find(f => f.id === nutriFichaEditId) : null);
+      renderNutriFichaHistory();
+    }
+
+    function loadNutriFichaForm(f) {
+      const $ = id => document.getElementById(id);
+      NUTRI_FICHA_FIELDS.forEach(k => { $('nf-' + k).value = f && f[k] !== null && f[k] !== undefined ? f[k] : ''; });
+      $('nf-goal').value = f ? f.goal : '';
+      $('nf-date').value = f ? f.date : (nutriFichaTurn && (loadNutriTurns().find(t => t.id === nutriFichaTurn) || {}).date) || isoToday();
+      $('nf-next_control').value = f ? f.next_control : '';
+      $('nf-title').innerText = f ? 'Editar ficha del ' + formatDateAR(f.date) : 'Nueva ficha';
+      $('nf-msg').innerText = '';
+      nutriFichaImcUpdate();
+    }
+
+    function nutriFichaImcUpdate() {
+      const imc = nutriImc(document.getElementById('nf-weight_kg').value, document.getElementById('nf-height_cm').value);
+      document.getElementById('nf-imc').innerText = imc === null ? '—' : String(imc);
+    }
+
+    function newNutriFicha() { nutriFichaEditId = null; nutriFichaTurn = null; loadNutriFichaForm(null); }
+
+    function editNutriFicha(id) {
+      nutriFichaEditId = id;
+      loadNutriFichaForm(nutriFilesFor(nutriFichaUser).find(f => f.id === id));
+      document.getElementById('nf-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function handleSaveNutriFicha(e) {
+      if (e) e.preventDefault();
+      const $ = id => document.getElementById(id);
+      const input = { username: nutriFichaUser, turn_id: nutriFichaTurn, goal: $('nf-goal').value, date: $('nf-date').value, next_control: $('nf-next_control').value };
+      NUTRI_FICHA_FIELDS.forEach(k => { input[k] = $('nf-' + k).value; });
+      const res = saveNutriFile(input, nutriFichaEditId);
+      const msg = $('nf-msg');
+      msg.className = 'text-[11px] ' + (res.ok ? 'text-emerald-400' : 'text-red-300');
+      msg.innerText = res.ok ? '✓ Ficha guardada.' : res.error;
+      if (res.ok) { nutriFichaEditId = res.file.id; renderNutriFichaHistory(); $('nf-title').innerText = 'Editar ficha del ' + formatDateAR(res.file.date); }
+    }
+
+    function renderNutriFichaHistory() {
+      const el = document.getElementById('nf-history');
+      const files = nutriFichaUser ? nutriFilesFor(nutriFichaUser) : [];
+      el.innerHTML = !nutriFichaUser ? '<p class="text-[11px] text-zinc-500">Elegí un alumno para ver sus fichas anteriores.</p>'
+        : files.length ? files.map(f => `<div class="flex items-center justify-between gap-2 border border-brand-border/50 rounded-xl p-2.5 ${f.id === nutriFichaEditId ? 'border-brand-yellow/60' : ''}">
+          <div class="min-w-0"><div class="text-xs font-bold text-white">${formatDateAR(f.date)}${f.goal ? ' · ' + escHtml(f.goal) : ''}</div>
+          <div class="text-[11px] text-zinc-400">${f.weight_kg ? f.weight_kg + ' kg' : ''}${f.weight_kg && f.height_cm ? ' · ' : ''}${f.height_cm ? f.height_cm + ' cm' : ''}${nutriImc(f.weight_kg, f.height_cm) ? ' · IMC ' + nutriImc(f.weight_kg, f.height_cm) : ''}</div></div>
+          <button onclick="editNutriFicha('${f.id}')" class="text-brand-yellow font-bold text-[11px] uppercase shrink-0"><i class="fa-solid fa-pen-to-square mr-1"></i>Abrir</button></div>`).join('')
+        : '<p class="text-[11px] text-zinc-500">Este alumno todavía no tiene fichas.</p>';
+    }
+
+    // Plan nutricional: lo carga la nutricionista y el alumno lo ve y lo descarga.
+    function fillNutriPlanTab() {
+      document.getElementById('np-student').innerHTML = '<option value="">Elegí un alumno</option>' + nutriStudentOptions(nutriPlanUser);
+      document.getElementById('np-msg').innerText = '';
+      renderNutriPlanList();
+    }
+
+    function nutriPlanStudentChanged() { nutriPlanUser = document.getElementById('np-student').value; renderNutriPlanList(); }
+
+    function pickNutriPlanFile(input) {
+      nutriPlanPickedFile = null;
+      const file = input.files && input.files[0];
+      const label = document.getElementById('np-file-label');
+      if (!file) { label.innerText = 'Sin archivo'; return; }
+      const reader = new FileReader();
+      reader.onload = () => { nutriPlanPickedFile = { name: file.name, data: String(reader.result) }; label.innerText = file.name; };
+      reader.onerror = () => { label.innerText = 'No se pudo leer el archivo'; };
+      reader.readAsDataURL(file);
+    }
+
+    function fillNutriSamplePlan() {
+      const student = loadStudentsDB().find(s => s.username === nutriPlanUser);
+      const sample = nutriSamplePlan(student ? student.name : '');
+      document.getElementById('np-title').value = sample.title;
+      document.getElementById('np-text').value = sample.text;
+    }
+
+    function handleSaveNutriPlan(e) {
+      if (e) e.preventDefault();
+      const $ = id => document.getElementById(id);
+      const res = saveNutriPlan({ username: nutriPlanUser, title: $('np-title').value, text: $('np-text').value, file: nutriPlanPickedFile });
+      const msg = $('np-msg');
+      msg.className = 'text-[11px] ' + (res.ok ? 'text-emerald-400' : 'text-red-300');
+      if (!res.ok) { msg.innerText = res.error; return; }
+      msg.innerText = '✓ Plan publicado: el alumno ya puede verlo y descargarlo desde Turno Nutri.';
+      $('np-title').value = ''; $('np-text').value = ''; $('np-file').value = ''; $('np-file-label').innerText = 'Sin archivo'; nutriPlanPickedFile = null;
+      renderNutriPlanList();
+    }
+
+    function renderNutriPlanList() {
+      const el = document.getElementById('np-list');
+      const plans = nutriPlanUser ? nutriPlansFor(nutriPlanUser) : [];
+      el.innerHTML = !nutriPlanUser ? '<p class="text-[11px] text-zinc-500">Elegí un alumno para ver sus planes cargados.</p>'
+        : plans.length ? plans.map(p => `<div class="flex flex-wrap items-center justify-between gap-2 border border-brand-border/50 rounded-xl p-2.5">
+          <div class="min-w-0"><div class="text-xs font-bold text-white">${escHtml(p.title)}</div>
+          <div class="text-[11px] text-zinc-400">${new Date(p.created_at).toLocaleDateString('es-AR')} · ${p.file ? escHtml(p.file.name) : 'Plan escrito'} · ${p.seen ? 'Visto por el alumno' : 'Sin ver todavía'}</div></div>
+          <div class="flex items-center gap-3 shrink-0"><button onclick="downloadNutriPlan('${p.id}')" class="text-brand-yellow font-bold text-[11px] uppercase"><i class="fa-solid fa-download mr-1"></i>Descargar</button>
+          <button onclick="handleDeleteNutriPlan('${p.id}')" class="text-red-300 hover:text-red-200 text-[11px] font-bold uppercase">Eliminar</button></div></div>`).join('')
+        : '<p class="text-[11px] text-zinc-500">Este alumno todavía no tiene un plan cargado.</p>';
+    }
+
+    function handleDeleteNutriPlan(id) {
+      if (!appConfirm('¿Eliminar este plan? El alumno deja de verlo.', () => handleDeleteNutriPlan(id))) return;
+      deleteNutriPlan(id);
+      renderNutriPlanList();
+    }
+
+    // ----------------------------------------------------
 
     // ----------------------------------------------------
     // PACKS DE CLASES (cambioz_packs_db)
@@ -9028,7 +9648,7 @@
       { id: 'alumnos', label: 'Alumnos y estado del plan', icon: 'fa-users-gear', menu: 'Altas, bajas y estado del plan de cada alumno', tabs: [['students', 'Alumnos']] },
       { id: 'clases', label: 'Clases y asistencia', icon: 'fa-calendar-days', menu: 'Horarios, cupos, reservas, asistencia y QR', tabs: [['reservations', 'Horarios y reglas'], ['attendance', 'Asistencia del día']] },
       { id: 'pagos', label: 'Planes y pagos', icon: 'fa-money-bill-transfer', menu: 'Cliente nuevo, planes, créditos y cobros', tabs: [['newclient', 'Cliente nuevo'], ['plans', 'Planes y packs'], ['credits', 'Créditos'], ['payments', 'Pagos']] },
-      { id: 'nutri', label: 'Turnos de nutri', icon: 'fa-apple-whole', menu: 'Agenda y horario de la nutricionista', tabs: [['nutri', 'Agenda']] },
+      { id: 'nutri', label: 'Turnos de nutri', icon: 'fa-apple-whole', menu: 'Agenda, disponibilidad, fichas y plan nutricional', tabs: [['nutri', 'Agenda'], ['nutriavail', 'Disponibilidad'], ['nutrificha', 'Fichas'], ['nutriplan', 'Plan nutricional']] },
       { id: 'seguimiento', label: 'Seguimiento de alumnos', icon: 'fa-chart-line', menu: 'Quién viene, quién dejó de venir y a quién llamar', tabs: [['tracking', 'Alumnos']] },
       { id: 'tablero', label: 'Tablero de control', icon: 'fa-chart-pie', menu: 'El día, el mes y los cobros', tabs: [['dashboard', 'Día, mes y cobros']] }
     ];

@@ -1114,6 +1114,8 @@
               <div>
                 <label class="block text-[9px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Comprobante (imagen o captura)</label>
                 <input type="file" id="enroll-file" accept="image/*" onchange="handleEnrollFile(this)" class="w-full text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-yellow file:px-3 file:py-2 file:text-xs file:font-bold file:text-zinc-950" />
+                <button type="button" onclick="simulateEnrollReceipt()" class="mt-2 w-full rounded-xl py-2.5 text-xs font-bold border border-brand-yellow/50 text-brand-yellow hover:bg-brand-yellow/10"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Simular comprobante (demo)</button>
+                <p id="enroll-sim-note" class="hidden text-[11px] text-emerald-300 mt-1.5"><i class="fa-solid fa-circle-check mr-1"></i>Comprobante de ejemplo adjuntado.</p>
                 <img id="enroll-preview" alt="Vista previa del comprobante" class="hidden mt-2 max-h-40 rounded-lg border border-brand-border" />
               </div>
             </div>
@@ -8312,6 +8314,7 @@
       $('enroll-file').value = '';
       $('enroll-preview').classList.add('hidden');
       $('enroll-preview').removeAttribute('src');
+      $('enroll-sim-note').classList.add('hidden');
 
       const gs = loadGymSettings();
       $('enroll-alias').innerText = gs.alias;
@@ -8383,11 +8386,59 @@
       }
     }
 
+    // Demo: adjunta un comprobante de ejemplo (imagen dibujada en pantalla) para mostrar el circuito sin tener una captura.
+    function drawDemoReceipt(info) {
+      const c = document.createElement('canvas');
+      c.width = 360; c.height = 520;
+      const g = c.getContext('2d');
+      g.fillStyle = '#f4f4f5'; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#16a34a'; g.fillRect(0, 0, c.width, 86);
+      g.fillStyle = '#ffffff'; g.font = 'bold 20px sans-serif'; g.textAlign = 'center';
+      g.fillText('Transferencia realizada', c.width / 2, 40);
+      g.font = '13px sans-serif'; g.fillText(info.when, c.width / 2, 64);
+      g.textAlign = 'left';
+      let y = 128;
+      const row = (label, value, big) => {
+        g.fillStyle = '#71717a'; g.font = '11px sans-serif'; g.fillText(label.toUpperCase(), 28, y);
+        g.fillStyle = '#18181b'; g.font = (big ? 'bold 30px' : 'bold 15px') + ' sans-serif'; g.fillText(value, 28, y + (big ? 32 : 20));
+        y += big ? 62 : 52;
+      };
+      row('Importe', info.amount, true);
+      row('Origen', info.from);
+      row('Destino (alias)', info.alias);
+      row('Titular', info.holder);
+      row('N° de operación', info.op);
+      g.fillStyle = '#a1a1aa'; g.font = 'italic 11px sans-serif'; g.textAlign = 'center';
+      g.fillText('Comprobante de ejemplo para el demo. Sin valor real.', c.width / 2, c.height - 22);
+      return c.toDataURL('image/jpeg', 0.8);
+    }
+
+    function simulateEnrollReceipt() {
+      const user = getCurrentStudent();
+      const gs = loadGymSettings();
+      const now = nowDate();
+      const data = drawDemoReceipt({
+        when: now.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }),
+        amount: formatPrice(computeEnrollAmount()),
+        from: user ? user.name : 'Alumno',
+        alias: gs.alias, holder: gs.holder,
+        op: String(Math.floor(100000000 + Math.random() * 900000000))
+      });
+      enrollReceipt = { data, name: 'comprobante-demo.jpg' };
+      const prev = document.getElementById('enroll-preview');
+      prev.src = data;
+      prev.classList.remove('hidden');
+      document.getElementById('enroll-file').value = '';
+      document.getElementById('enroll-sim-note').classList.remove('hidden');
+      showEnrollError('');
+    }
+
     async function handleEnrollFile(input) {
       const file = input.files && input.files[0];
       enrollReceipt = null;
       const prev = document.getElementById('enroll-preview');
       prev.classList.add('hidden');
+      document.getElementById('enroll-sim-note').classList.add('hidden');
       if (!file) return;
       try {
         const data = await compressReceipt(file);
